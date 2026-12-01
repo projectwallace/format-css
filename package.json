@@ -45,10 +45,10 @@
 		"knip": "knip"
 	},
 	"dependencies": {
-		"@projectwallace/css-parser": "^0.19.9"
+		"@projectwallace/css-parser": "^0.20.0"
 	},
 	"devDependencies": {
-		"@projectwallace/preset-oxlint": "^0.0.11",
+		"@projectwallace/preset-oxlint": "^0.0.13",
 		"@types/node": "^26.6.5",
 		"@vitest/coverage-v8": "^5.0.4",
 		"knip": "^6.41.0",
