@@ -1,32 +1,32 @@
 import { describe, test, expect } from 'vitest'
-import { format } from '../src/lib/index.js'
+import { format } from '../src/lib/index.ts'
 
 describe('comments', () => {
 	test('only comment', () => {
-		let actual = format(`/* comment */`)
-		let expected = `/* comment */`
+		const actual = format(`/* comment */`)
+		const expected = `/* comment */`
 		expect(actual).toEqual(expected)
 	})
 
 	test('bang comment before rule', () => {
-		let actual = format(`
+		const actual = format(`
 	/*! comment */
 	selector {}
 	`)
-		let expected = `/*! comment */
+		const expected = `/*! comment */
 selector {}`
 		expect(actual).toEqual(expected)
 	})
 
 	test('before selectors', () => {
-		let actual = format(`
+		const actual = format(`
 		/* comment */
 	selector1,
 	selector2 {
 		property: value;
 	}
 	`)
-		let expected = `/* comment */
+		const expected = `/* comment */
 selector1,
 selector2 {
 	property: value;
@@ -35,7 +35,7 @@ selector2 {
 	})
 
 	test('before nested selectors', () => {
-		let actual = format(`
+		const actual = format(`
 		a {
 			/* comment */
 			& nested1,
@@ -44,7 +44,7 @@ selector2 {
 			}
 		}
 	`)
-		let expected = `a {
+		const expected = `a {
 	/* comment */
 	& nested1,
 	& nested2 {
@@ -55,14 +55,14 @@ selector2 {
 	})
 
 	test('after selectors', () => {
-		let actual = format(`
+		const actual = format(`
 	selector1,
 	selector2
 	/* comment */ {
 		property: value;
 	}
 	`)
-		let expected = `selector1,
+		const expected = `selector1,
 selector2
 /* comment */ {
 	property: value;
@@ -71,14 +71,14 @@ selector2
 	})
 
 	test('in between selectors', () => {
-		let actual = format(`
+		const actual = format(`
 	selector1,
 	/* comment */
 	selector2 {
 		property: value;
 	}
 	`)
-		let expected = `selector1,
+		const expected = `selector1,
 /* comment */
 selector2 {
 	property: value;
@@ -87,7 +87,7 @@ selector2 {
 	})
 
 	test('in between nested selectors', () => {
-		let actual = format(`
+		const actual = format(`
 		a {
 			& nested1,
 			/* comment */
@@ -96,7 +96,7 @@ selector2 {
 			}
 		}
 	`)
-		let expected = `a {
+		const expected = `a {
 	& nested1,
 	/* comment */
 	& nested2 {
@@ -107,13 +107,13 @@ selector2 {
 	})
 
 	test('as first child in rule', () => {
-		let actual = format(`
+		const actual = format(`
 	selector {
 		/* comment */
 		property: value;
 	}
 	`)
-		let expected = `selector {
+		const expected = `selector {
 	/* comment */
 	property: value;
 }`
@@ -121,13 +121,13 @@ selector2 {
 	})
 
 	test('as last child in rule', () => {
-		let actual = format(`
+		const actual = format(`
 	selector {
 		property: value;
 		/* comment */
 	}
 	`)
-		let expected = `selector {
+		const expected = `selector {
 	property: value;
 	/* comment */
 }`
@@ -135,7 +135,7 @@ selector2 {
 	})
 
 	test('as last child in nested rule', () => {
-		let actual = format(`
+		const actual = format(`
 	a {
 		& selector {
 			property: value;
@@ -143,7 +143,7 @@ selector2 {
 		}
 	}
 	`)
-		let expected = `a {
+		const expected = `a {
 	& selector {
 		property: value;
 		/* comment */
@@ -153,24 +153,24 @@ selector2 {
 	})
 
 	test('as only child in rule', () => {
-		let actual = format(`
+		const actual = format(`
 	selector {
 		/* comment */
 	}
 	`)
-		let expected = `selector {
+		const expected = `selector {
 	/* comment */
 }`
 		expect(actual).toEqual(expected)
 	})
 
 	test('as only child in nested rule', () => {
-		let actual = format(`a {
+		const actual = format(`a {
 	& selector {
 		/* comment */
 	}
 }`)
-		let expected = `a {
+		const expected = `a {
 	& selector {
 		/* comment */
 	}
@@ -179,14 +179,14 @@ selector2 {
 	})
 
 	test('in between declarations', () => {
-		let actual = format(`
+		const actual = format(`
 	selector {
 		property: value;
 		/* comment */
 		property: value;
 	}
 	`)
-		let expected = `selector {
+		const expected = `selector {
 	property: value;
 	/* comment */
 	property: value;
@@ -195,7 +195,7 @@ selector2 {
 	})
 
 	test('in between nested declarations', () => {
-		let actual = format(`
+		const actual = format(`
 	a {
 		& selector {
 			property: value;
@@ -204,7 +204,7 @@ selector2 {
 		}
 	}
 	`)
-		let expected = `a {
+		const expected = `a {
 	& selector {
 		property: value;
 		/* comment */
@@ -215,7 +215,7 @@ selector2 {
 	})
 
 	test('as first child in atrule', () => {
-		let actual = format(`
+		const actual = format(`
 	@media (min-width: 1000px) {
 		/* comment */
 		selector {
@@ -223,7 +223,7 @@ selector2 {
 		}
 	}
 	`)
-		let expected = `@media (min-width: 1000px) {
+		const expected = `@media (min-width: 1000px) {
 	/* comment */
 	selector {
 		property: value;
@@ -233,7 +233,7 @@ selector2 {
 	})
 
 	test('as first child in nested atrule', () => {
-		let actual = format(`
+		const actual = format(`
 	@media all {
 		@media (min-width: 1000px) {
 			/* comment */
@@ -243,7 +243,7 @@ selector2 {
 		}
 	}
 	`)
-		let expected = `@media all {
+		const expected = `@media all {
 	@media (min-width: 1000px) {
 		/* comment */
 		selector {
@@ -255,7 +255,7 @@ selector2 {
 	})
 
 	test('as last child in atrule', () => {
-		let actual = format(`
+		const actual = format(`
 	@media (min-width: 1000px) {
 		selector {
 			property: value;
@@ -263,7 +263,7 @@ selector2 {
 		/* comment */
 	}
 	`)
-		let expected = `@media (min-width: 1000px) {
+		const expected = `@media (min-width: 1000px) {
 	selector {
 		property: value;
 	}
@@ -273,7 +273,7 @@ selector2 {
 	})
 
 	test('as last child in nested atrule', () => {
-		let actual = format(`
+		const actual = format(`
 	@media all {
 		@media (min-width: 1000px) {
 			selector {
@@ -283,7 +283,7 @@ selector2 {
 		}
 	}
 	`)
-		let expected = `@media all {
+		const expected = `@media all {
 	@media (min-width: 1000px) {
 		selector {
 			property: value;
@@ -295,26 +295,26 @@ selector2 {
 	})
 
 	test('as only child in atrule', () => {
-		let actual = format(`
+		const actual = format(`
 	@media (min-width: 1000px) {
 		/* comment */
 	}
 	`)
-		let expected = `@media (min-width: 1000px) {
+		const expected = `@media (min-width: 1000px) {
 	/* comment */
 }`
 		expect(actual).toEqual(expected)
 	})
 
 	test('as only child in nested atrule', () => {
-		let actual = format(`
+		const actual = format(`
 	@media all {
 		@media (min-width: 1000px) {
 			/* comment */
 		}
 	}
 	`)
-		let expected = `@media all {
+		const expected = `@media all {
 	@media (min-width: 1000px) {
 		/* comment */
 	}
@@ -323,7 +323,7 @@ selector2 {
 	})
 
 	test('in between rules and atrules', () => {
-		let actual = format(`
+		const actual = format(`
 	/* comment 1 */
 	selector {}
 	/* comment 2 */
@@ -334,7 +334,7 @@ selector2 {
 	}
 	/* comment 5 */
 	`)
-		let expected = `/* comment 1 */
+		const expected = `/* comment 1 */
 selector {}
 /* comment 2 */
 @media (min-width: 1000px) {
@@ -347,7 +347,7 @@ selector {}
 	})
 
 	test('comment before rule and atrule should not be separated by newline', () => {
-		let actual = format(`
+		const actual = format(`
 	/* comment 1 */
 	selector {}
 
@@ -359,7 +359,7 @@ selector {}
 		/* comment 4 */
 	}
 	`)
-		let expected = `/* comment 1 */
+		const expected = `/* comment 1 */
 selector {}
 /* comment 2 */
 @media (min-width: 1000px) {
@@ -371,7 +371,7 @@ selector {}
 	})
 
 	test('a declaration after multiple comments starts on a new line', () => {
-		let actual = format(`
+		const actual = format(`
 	selector {
 		/* comment 1 */
 		/* comment 2 */
@@ -386,7 +386,7 @@ selector {}
 		--custom-property: value;
 	}
 	`)
-		let expected = `selector {
+		const expected = `selector {
 	/* comment 1 */
 	/* comment 2 */
 	--custom-property: value;
@@ -401,7 +401,7 @@ selector {}
 	})
 
 	test('multiple comments in between rules and atrules', () => {
-		let actual = format(`
+		const actual = format(`
 	/* comment 1 */
 	/* comment 1.1 */
 	selector {}
@@ -417,7 +417,7 @@ selector {}
 	/* comment 5 */
 	/* comment 5.1 */
 	`)
-		let expected = `/* comment 1 */
+		const expected = `/* comment 1 */
 /* comment 1.1 */
 selector {}
 /* comment 2 */
@@ -435,13 +435,13 @@ selector {}
 	})
 
 	test('puts every comment on a new line', () => {
-		let actual = format(`
+		const actual = format(`
 		x {
 			/*--font-family: inherit;*/ /*--font-style: normal;*/
 		--border-top-color: var(--root-color--support);
 	}
 `)
-		let expected = `x {
+		const expected = `x {
 	/*--font-family: inherit;*/
 	/*--font-style: normal;*/
 	--border-top-color: var(--root-color--support);
@@ -451,82 +451,82 @@ selector {}
 
 	test('in @media prelude', () => {
 		// from CSSTree https://github.com/csstree/csstree/blob/ba6dfd8bb0e33055c05f13803d04825d98dd2d8d/fixtures/ast/mediaQuery/MediaQuery.json#L147
-		let actual = format('@media all /*0*/ (/*1*/foo/*2*/:/*3*/1/*4*/) {}')
-		let expected = '@media all /*0*/ (/*1*/foo/*2*/: /*3*/1/*4*/) {}'
+		const actual = format('@media all /*0*/ (/*1*/foo/*2*/:/*3*/1/*4*/) {}')
+		const expected = '@media all /*0*/ (/*1*/foo/*2*/: /*3*/1/*4*/) {}'
 		expect(actual).toEqual(expected)
 	})
 
 	test('in @supports prelude', () => {
 		// from CSSTree https://github.com/csstree/csstree/blob/ba6dfd8bb0e33055c05f13803d04825d98dd2d8d/fixtures/ast/atrule/atrule/supports.json#L119
-		let actual = format('@supports not /*0*/(/*1*/flex :/*3*/1/*4*/)/*5*/{}')
-		let expected = '@supports not /*0*/(/*1*/flex: /*3*/1/*4*/) {}'
+		const actual = format('@supports not /*0*/(/*1*/flex :/*3*/1/*4*/)/*5*/{}')
+		const expected = '@supports not /*0*/(/*1*/flex: /*3*/1/*4*/) {}'
 		expect(actual).toEqual(expected)
 	})
 
 	test('skip in @import prelude before specifier', () => {
-		let actual = format('@import /*test*/"foo";')
-		let expected = '@import "foo";'
+		const actual = format('@import /*test*/"foo";')
+		const expected = '@import "foo";'
 		expect(actual).toEqual(expected)
 	})
 
 	test('skip in @import prelude after specifier', () => {
-		let actual = format('@import "foo"/*test*/;')
-		let expected = '@import "foo";'
+		const actual = format('@import "foo"/*test*/;')
+		const expected = '@import "foo";'
 		expect(actual).toEqual(expected)
 	})
 
 	test('skip in selector combinator', () => {
-		let actual = format(`
+		const actual = format(`
 		a/*test*/ /*test*/b,
 		a/*test*/+/*test*/b {}
 	`)
-		let expected = `a /*test*/ /*test*/ b,
+		const expected = `a /*test*/ /*test*/ b,
 a + b {}`
 		expect(actual).toEqual(expected)
 	})
 
 	test('in attribute selector', () => {
-		let actual = format(`[/*test*/a='b' i/*test*/] {}`)
-		let expected = `[a="b" i] {}`
+		const actual = format(`[/*test*/a='b' i/*test*/] {}`)
+		const expected = `[a="b" i] {}`
 		expect(actual).toEqual(expected)
 	})
 
 	test('skip in var() with fallback', () => {
-		let actual = format(`a { prop: var( /* 1 */ --name /* 2 */ , /* 3 */ 1 /* 4 */ ) }`)
-		let expected = `a {
+		const actual = format(`a { prop: var( /* 1 */ --name /* 2 */ , /* 3 */ 1 /* 4 */ ) }`)
+		const expected = `a {
 	prop: var(--name, 1);
 }`
 		expect(actual).toEqual(expected)
 	})
 
 	test('skip in custom property declaration (space toggle)', () => {
-		let actual = format(`a { --test: /*test*/; }`)
-		let expected = `a {
+		const actual = format(`a { --test: /*test*/; }`)
+		const expected = `a {
 	--test: ;
 }`
 		expect(actual).toEqual(expected)
 	})
 
 	test('before value', () => {
-		let actual = format(`a { prop: /*test*/value; }`)
-		let expected = `a {
+		const actual = format(`a { prop: /*test*/value; }`)
+		const expected = `a {
 	prop: value;
 }`
 		expect(actual).toEqual(expected)
 	})
 
 	test('after value', () => {
-		let actual = format(`a {
+		const actual = format(`a {
 		prop: value/*test*/;
 	}`)
-		let expected = `a {
+		const expected = `a {
 	prop: value;
 }`
 		expect(actual).toEqual(expected)
 	})
 
 	test('skip in value functions', () => {
-		let actual = format(`
+		const actual = format(`
 		a {
 			background-image: linear-gradient(/* comment */red, green);
 			background-image: linear-gradient(red/* comment */, green);
@@ -534,7 +534,7 @@ a + b {}`
 			background-image: linear-gradient(red, green)/* comment */
 		}
 	`)
-		let expected = `a {
+		const expected = `a {
 	background-image: linear-gradient(red, green);
 	background-image: linear-gradient(red, green);
 	background-image: linear-gradient(red, green);
@@ -545,7 +545,7 @@ a + b {}`
 	})
 
 	test('strips comments in minification mode', () => {
-		let actual = format(
+		const actual = format(
 			`
 	/* comment 1 */
 	selector {}
@@ -559,7 +559,7 @@ a + b {}`
 	`,
 			{ minify: true },
 		)
-		let expected = `selector{}@media (min-width:1000px){selector{}}`
+		const expected = `selector{}@media (min-width:1000px){selector{}}`
 		expect(actual).toEqual(expected)
 	})
 })

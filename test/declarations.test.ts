@@ -1,8 +1,8 @@
 import { test, expect } from 'vitest'
-import { format, minify } from '../src/lib/index.js'
+import { format, minify } from '../src/lib/index.ts'
 
 test('Declarations end with a semicolon (;)', () => {
-	let actual = format(`
+	const actual = format(`
 		@font-face {
 			src: url('test');
 			font-family: Test
@@ -26,7 +26,7 @@ test('Declarations end with a semicolon (;)', () => {
 			}
 		}
 	`)
-	let expected = `@font-face {
+	const expected = `@font-face {
 	src: url('test');
 	font-family: Test;
 }
@@ -53,58 +53,58 @@ css {
 })
 
 test('lowercases properties', () => {
-	let actual = format(`a { COLOR: green }`)
-	let expected = `a {
+	const actual = format(`a { COLOR: green }`)
+	const expected = `a {
 	color: green;
 }`
 	expect(actual).toEqual(expected)
 })
 
 test('does not lowercase custom properties', () => {
-	let actual = format(`a {
+	const actual = format(`a {
 		--myVar: 1;
 	}`)
-	let expected = `a {
+	const expected = `a {
 	--myVar: 1;
 }`
 	expect(actual).toEqual(expected)
 })
 
 test('!important is added', () => {
-	let actual = format(`a { color: green !important}`)
-	let expected = `a {
+	const actual = format(`a { color: green !important}`)
+	const expected = `a {
 	color: green !important;
 }`
 	expect(actual).toEqual(expected)
 })
 
 test('!important is lowercase', () => {
-	let actual = format(`a { color: green !IMPORTANT }`)
-	let expected = `a {
+	const actual = format(`a { color: green !IMPORTANT }`)
+	const expected = `a {
 	color: green !important;
 }`
 	expect(actual).toEqual(expected)
 })
 
 test('browserhack !ie is printed', () => {
-	let actual = format(`a { color: green !ie}`)
-	let expected = `a {
+	const actual = format(`a { color: green !ie}`)
+	const expected = `a {
 	color: green !ie;
 }`
 	expect(actual).toEqual(expected)
 })
 
 test('browserhack !IE is lowercased', () => {
-	let actual = format(`a { color: green !IE}`)
-	let expected = `a {
+	const actual = format(`a { color: green !IE}`)
+	const expected = `a {
 	color: green !ie;
 }`
 	expect(actual).toEqual(expected)
 })
 
 test('keeps the = operator in legacy alpha() filter', () => {
-	let actual = format(`a { filter: alpha(opacity=80); }`)
-	let expected = `a {
+	const actual = format(`a { filter: alpha(opacity=80); }`)
+	const expected = `a {
 	filter: alpha(opacity=80);
 }`
 	expect(actual).toEqual(expected)

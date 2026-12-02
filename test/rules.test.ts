@@ -1,8 +1,8 @@
 import { test, expect } from 'vitest'
-import { format } from '../src/lib/index.js'
+import { format } from '../src/lib/index.ts'
 
 test('AtRules and Rules start on a new line', () => {
-	let actual = format(`
+	const actual = format(`
 		selector { property: value; }
 		@media (min-width: 1000px) {
 			selector { property: value; }
@@ -12,7 +12,7 @@ test('AtRules and Rules start on a new line', () => {
 			selector { property: value; }
 		}
 	`)
-	let expected = `selector {
+	const expected = `selector {
 	property: value;
 }
 
@@ -36,11 +36,11 @@ selector {
 })
 
 test('An empty line is rendered in between Rules', () => {
-	let actual = format(`
+	const actual = format(`
 		rule1 { property: value }
 		rule2 { property: value }
 	`)
-	let expected = `rule1 {
+	const expected = `rule1 {
 	property: value;
 }
 
@@ -51,13 +51,13 @@ rule2 {
 })
 
 test('single empty line after a rule, before atrule', () => {
-	let actual = format(`
+	const actual = format(`
 		rule1 { property: value }
 		@media (min-width: 1000px) {
 			rule2 { property: value }
 		}
 	`)
-	let expected = `rule1 {
+	const expected = `rule1 {
 	property: value;
 }
 
@@ -70,7 +70,7 @@ test('single empty line after a rule, before atrule', () => {
 })
 
 test('newline between last declaration and nested ruleset', () => {
-	let actual = format(`
+	const actual = format(`
 		test {
 			property1: value1;
 			& > item {
@@ -81,7 +81,7 @@ test('newline between last declaration and nested ruleset', () => {
 			}
 		}
 	`)
-	let expected = `test {
+	const expected = `test {
 	property1: value1;
 
 	& > item {
@@ -96,7 +96,7 @@ test('newline between last declaration and nested ruleset', () => {
 })
 
 test('newline between last declaration and nested atrule', () => {
-	let actual = format(`
+	const actual = format(`
 		test {
 			property1: value1;
 			@media all {
@@ -104,7 +104,7 @@ test('newline between last declaration and nested atrule', () => {
 			}
 		}
 	`)
-	let expected = `test {
+	const expected = `test {
 	property1: value1;
 
 	@media all {
@@ -115,26 +115,26 @@ test('newline between last declaration and nested atrule', () => {
 })
 
 test('no trailing newline on empty nested rule', () => {
-	let actual = format(`
+	const actual = format(`
 		@layer test {
 			empty {}
 		}
 	`)
-	let expected = `@layer test {
+	const expected = `@layer test {
 	empty {}
 }`
 	expect(actual).toEqual(expected)
 })
 
 test('formats nested rules with selectors starting with', () => {
-	let actual = format(`
+	const actual = format(`
 		selector {
 			& > item {
 				property: value;
 			}
 		}
 	`)
-	let expected = `selector {
+	const expected = `selector {
 	& > item {
 		property: value;
 	}
@@ -143,8 +143,8 @@ test('formats nested rules with selectors starting with', () => {
 })
 
 test('newlines between declarations, nested rules and more declarations', () => {
-	let actual = format(`a { font: 0/0; & b { color: red; } color: green;}`)
-	let expected = `a {
+	const actual = format(`a { font: 0/0; & b { color: red; } color: green;}`)
+	const expected = `a {
 	font: 0/0;
 
 	& b {
@@ -156,12 +156,12 @@ test('newlines between declarations, nested rules and more declarations', () => 
 })
 
 test('formats nested rules with a selector starting with &', () => {
-	let actual = format(`
+	const actual = format(`
 		selector {
 			& a { color: red; }
 		}
 	`)
-	let expected = `selector {
+	const expected = `selector {
 	& a {
 		color: red;
 	}
@@ -170,12 +170,12 @@ test('formats nested rules with a selector starting with &', () => {
 })
 
 test('formats unknown stuff in curly braces', () => {
-	let actual = format(`
+	const actual = format(`
 		selector {
 			{ color: red; }
 		}
 	`)
-	let expected = `selector {
+	const expected = `selector {
 	 {
 		color: red;
 	}
@@ -184,12 +184,12 @@ test('formats unknown stuff in curly braces', () => {
 })
 
 test('Relaxed nesting: formats nested rules with a selector with a &', () => {
-	let actual = format(`
+	const actual = format(`
 		selector {
 			a & { color:red }
 		}
 	`)
-	let expected = `selector {
+	const expected = `selector {
 	a & {
 		color: red;
 	}
@@ -198,12 +198,12 @@ test('Relaxed nesting: formats nested rules with a selector with a &', () => {
 })
 
 test('Relaxed nesting: formats nested rules with a selector with a &', () => {
-	let actual = format(`
+	const actual = format(`
 		selector {
 			a & { color:red }
 		}
 	`)
-	let expected = `selector {
+	const expected = `selector {
 	a & {
 		color: red;
 	}
@@ -212,12 +212,12 @@ test('Relaxed nesting: formats nested rules with a selector with a &', () => {
 })
 
 test('Relaxed nesting: formats nested rules with a selector without a &', () => {
-	let actual = format(`
+	const actual = format(`
 		selector {
 			a { color:red }
 		}
 	`)
-	let expected = `selector {
+	const expected = `selector {
 	a {
 		color: red;
 	}
@@ -226,14 +226,14 @@ test('Relaxed nesting: formats nested rules with a selector without a &', () => 
 })
 
 test('Relaxed nesting: formats nested rules with a selector starting with a selector combinator', () => {
-	let actual = format(`
+	const actual = format(`
 		selector {
 			> a { color:red }
 			~ a { color:red }
 			+ a { color:red }
 		}
 	`)
-	let expected = `selector {
+	const expected = `selector {
 	> a {
 		color: red;
 	}
@@ -250,13 +250,13 @@ test('Relaxed nesting: formats nested rules with a selector starting with a sele
 })
 
 test('handles syntax errors: unclosed block', () => {
-	let actual = format(`a { mumblejumble`)
-	let expected = 'a {}'
+	const actual = format(`a { mumblejumble`)
+	const expected = 'a {}'
 	expect(actual).toEqual(expected)
 })
 
 test('handles syntax errors: premature closed block', () => {
-	let actual = format(`a { mumblejumble: }`)
-	let expected = 'a {\n\tmumblejumble: ;\n}'
+	const actual = format(`a { mumblejumble: }`)
+	const expected = 'a {\n\tmumblejumble: ;\n}'
 	expect(actual).toEqual(expected)
 })

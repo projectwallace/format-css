@@ -82,8 +82,8 @@ function print_identifier(name: string): string {
 }
 
 function print_string(str: string): string {
-	let inner = unquote(str)
-	let quote = inner.includes('"') ? "'" : '"'
+	const inner = unquote(str)
+	const quote = inner.includes('"') ? "'" : '"'
 	return quote + inner + quote
 }
 
@@ -91,12 +91,14 @@ function print_operator(node: Operator, optional_space = SPACE): string {
 	// https://developer.mozilla.org/en-US/docs/Web/CSS/calc#notes
 	// The + and - operators must be surrounded by whitespace
 	// Whitespace around other operators is optional
-	let operator = node.text
-	let code = operator.charCodeAt(0)
+	const operator = node.text
+	const code = operator.charCodeAt(0)
 	// + or - require spaces; comma has no leading space; others use optional space
-	let space = code === 43 || code === 45 ? SPACE : optional_space
+	const space = code === 43 || code === 45 ? SPACE : optional_space
 	// `=` appears in the legacy IE `alpha(opacity=80)` filter, where spaces aren't valid
-	if (code === 61) return operator
+	if (code === 61) {
+		return operator
+	}
 	return (code === 44 ? EMPTY_STRING : space) + operator + space
 }
 
@@ -122,12 +124,12 @@ function print_if_condition(
 	minify: boolean,
 ): string {
 	if (is_function(condition)) {
-		let name = print_identifier(condition.name)
-		let inner = condition.value ?? ''
+		const name = print_identifier(condition.name)
+		const inner = condition.value ?? ''
 		return name + '(' + format_atrule_prelude(inner, { minify }) + ')'
 	}
 	if (is_if_condition(condition)) {
-		let parts = condition.children.map((child) => print_if_condition(child, minify))
+		const parts = condition.children.map((child) => print_if_condition(child, minify))
 		return parts.join(SPACE)
 	}
 	return print_identifier(condition.text)
@@ -141,9 +143,9 @@ function print_if_branch(
 	minify: boolean,
 	tab_size?: number,
 ): string {
-	let condition = print_if_condition(node.condition, minify)
-	let node_value = node.value
-	let value = node_value ? format_value(node_value, { minify, tab_size }, depth) : EMPTY_STRING
+	const condition = print_if_condition(node.condition, minify)
+	const node_value = node.value
+	const value = node_value ? format_value(node_value, { minify, tab_size }, depth) : EMPTY_STRING
 	if (value === EMPTY_STRING) {
 		return condition + ':'
 	}
@@ -153,18 +155,18 @@ function print_if_branch(
 
 /** Prints an `if(...)` value function, one condition/value branch per line. */
 function print_if(node: Function, depth: number, minify: boolean, tab_size?: number): string {
-	let branches = node.children as IfBranch[]
+	const branches = node.children as IfBranch[]
 
 	if (minify) {
-		let parts = branches.map((branch) =>
+		const parts = branches.map((branch) =>
 			print_if_branch(branch, EMPTY_STRING, depth, true, tab_size),
 		)
 		return 'if(' + parts.join(';') + ')'
 	}
 
-	let inner_indent = print_indent(depth + 1, tab_size)
-	let outer_indent = print_indent(depth, tab_size)
-	let lines = branches.map((branch) => {
+	const inner_indent = print_indent(depth + 1, tab_size)
+	const outer_indent = print_indent(depth, tab_size)
+	const lines = branches.map((branch) => {
 		return inner_indent + print_if_branch(branch, SPACE, depth + 1, minify, tab_size) + ';'
 	})
 	return 'if(\n' + lines.join('\n') + '\n' + outer_indent + ')'
@@ -177,14 +179,14 @@ function print_list(
 	minify = false,
 	tab_size?: number,
 ): string {
-	let parts = []
-	for (let node of nodes) {
+	const parts = []
+	for (const node of nodes) {
 		if (is_function(node)) {
 			// An `if(...)` value function has `IfBranch` children instead of ordinary value nodes
 			if (str_equals('if', node.name) && node.first_child && is_if_branch(node.first_child)) {
 				parts.push(print_if(node, depth, minify, tab_size))
 			} else {
-				let fn = print_identifier(node.name)
+				const fn = print_identifier(node.name)
 				parts.push(fn, '(', print_list(node.children, optional_space, depth, minify, tab_size), ')')
 			}
 		} else if (is_dimension(node)) {
@@ -218,8 +220,10 @@ export function format_value(
 	 * multi-line values like `if(...)`, which indent one level deeper than this. */
 	depth = 0,
 ): string {
-	if (value === null || is_raw(value)) return EMPTY_STRING
-	let optional_space = minify ? EMPTY_STRING : SPACE
+	if (value === null || is_raw(value)) {
+		return EMPTY_STRING
+	}
+	const optional_space = minify ? EMPTY_STRING : SPACE
 	return print_list(value.children, optional_space, depth, minify, tab_size)
 }
 
@@ -228,12 +232,12 @@ export function format_declaration(
 	{ minify = false, tab_size = undefined }: Pick<FormatOptions, 'minify' | 'tab_size'> = {},
 	depth = 0,
 ): string {
-	let optional_space = minify ? EMPTY_STRING : SPACE
+	const optional_space = minify ? EMPTY_STRING : SPACE
 
 	let important = EMPTY_STRING
 	if (node.is_important) {
-		let text = node.text
-		let start = text.lastIndexOf('!')
+		const text = node.text
+		const start = text.lastIndexOf('!')
 		important =
 			optional_space + text.slice(start, text.endsWith(';') ? -1 : undefined).toLowerCase()
 	}
@@ -256,13 +260,15 @@ export function format_declaration(
 
 /** Prints the An+B microsyntax used by `:nth-child()` and friends, e.g. `2n+1`. */
 function print_an_plus_b(node: NthSelector, optional_space = SPACE): string {
-	let a = node.nth_a
-	let b = node.nth_b
+	const a = node.nth_a
+	const b = node.nth_b
 	let result = a ? a : EMPTY_STRING
 	if (b) {
 		if (a) {
 			result += optional_space
-			if (!b.startsWith('-')) result += '+' + optional_space
+			if (!b.startsWith('-')) {
+				result += '+' + optional_space
+			}
 		}
 		// parseFloat tolerates trailing non-numeric characters that Number() would reject as NaN
 		// oxlint-disable-next-line unicorn/prefer-number-coercion
@@ -285,20 +291,20 @@ function print_nth_of(node: NthOfSelector, optional_space = SPACE): string {
 
 /** Prints a combinator (` `, `>`, `+`, `~`, `||`) between two compound selectors. */
 function print_combinator(node: Combinator, optional_space: string, is_first: boolean): string {
-	let text = node.text
+	const text = node.text
 	// A lone whitespace combinator (descendant combinator) always prints as one
 	// space, even when minifying: dropping it would merge two selectors into one.
 	if (/^\s+$/.test(text)) {
 		return SPACE
 	}
 	// Skip leading space if this is the first node in the selector
-	let leading_space = is_first ? EMPTY_STRING : optional_space
+	const leading_space = is_first ? EMPTY_STRING : optional_space
 	return leading_space + text + optional_space
 }
 
 /** Prints an attribute selector, e.g. `[href^="https://" i]`. */
 function print_attribute_selector(node: AttributeSelector): string {
-	let parts = ['[', print_identifier(node.name)]
+	const parts = ['[', print_identifier(node.name)]
 
 	if (node.attr_operator) {
 		parts.push(node.attr_operator)
@@ -320,8 +326,8 @@ function print_pseudo_selector(
 	node: PseudoClassSelector | PseudoElementSelector,
 	optional_space = SPACE,
 ): string {
-	let parts = [':']
-	let name = print_identifier(node.name)
+	const parts = [':']
+	const name = print_identifier(node.name)
 
 	// Legacy pseudo-elements or actual pseudo-elements use double colon
 	if (name === 'before' || name === 'after' || is_pseudo_element_selector(node)) {
@@ -358,12 +364,12 @@ function print_selector_component(
 	}
 
 	if (is_type_selector(node)) {
-		let prefix = node.namespace === null ? '' : print_identifier(node.namespace) + '|'
+		const prefix = node.namespace === null ? '' : print_identifier(node.namespace) + '|'
 		return prefix + print_identifier(node.name)
 	}
 
 	if (is_universal_selector(node)) {
-		let prefix = node.namespace === null ? '' : print_identifier(node.namespace) + '|'
+		const prefix = node.namespace === null ? '' : print_identifier(node.namespace) + '|'
 		return prefix + '*'
 	}
 
@@ -421,7 +427,7 @@ function print_selector_list(
 	node: SelectorList | PseudoClassSelector | PseudoElementSelector,
 	optional_space = SPACE,
 ): string {
-	let parts: string[] = []
+	const parts: string[] = []
 	node.for_each((child) => {
 		if (is_operator(child)) {
 			// Commas between arguments are emitted below
@@ -443,7 +449,7 @@ export function format_selector(
 	node: CSSNode,
 	{ minify = false }: Pick<FormatOptions, 'minify'> = {},
 ): string {
-	let optional_space = minify ? EMPTY_STRING : SPACE
+	const optional_space = minify ? EMPTY_STRING : SPACE
 	return print_selector_argument(node, optional_space)
 }
 
@@ -451,7 +457,7 @@ export function format_selector_list(
 	node: SelectorList,
 	{ minify = false }: Pick<FormatOptions, 'minify'> = {},
 ): string {
-	let optional_space = minify ? EMPTY_STRING : SPACE
+	const optional_space = minify ? EMPTY_STRING : SPACE
 	return print_selector_list(node, optional_space)
 }
 
@@ -466,7 +472,7 @@ export function format_atrule_prelude(
 	prelude: string,
 	{ minify = false }: Pick<FormatOptions, 'minify'> = {},
 ): string {
-	let optional_space = minify ? EMPTY_STRING : SPACE
+	const optional_space = minify ? EMPTY_STRING : SPACE
 	return prelude
 		.replaceAll(ATRULE_COLON_COMMA_RE, str_index_of('selector(', prelude) === -1 ? '$1 ' : '$1') // force whitespace after colon or comma, except inside `selector()`
 		.replaceAll(ATRULE_PAREN_TEXT_RE, ') $1') // force whitespace between closing parenthesis and following text (usually and|or)
@@ -478,7 +484,7 @@ export function format_atrule_prelude(
 		.replaceAll(ATRULE_COLON_COMMA_SPACE_RE, minify ? '$1' : '$1 ') // in minify mode, remove optional spaces after : and ,
 		.replaceAll(ATRULE_CALC_RE, (_, left, operator, right) => {
 			// force required or optional whitespace around * and / in calc()
-			let space = operator === '+' || operator === '-' ? SPACE : optional_space
+			const space = operator === '+' || operator === '-' ? SPACE : optional_space
 			return `calc(${left.trim()}${space}${operator}${space}${right.trim()})`
 		})
 		.replaceAll(ATRULE_FN_NAME_RE, (match) => match.toLowerCase()) // lowercase function names
@@ -492,7 +498,7 @@ export function format(
 	{ minify = false, tab_size = undefined }: FormatOptions = Object.create(null),
 ): string {
 	if (tab_size !== undefined) {
-		let normalized = Number(tab_size)
+		const normalized = Number(tab_size)
 		// An invalid tab_size (non-numeric, fractional, NaN, Infinity, < 1) falls
 		// back to the default tab indentation instead of throwing.
 		tab_size = Number.isInteger(normalized) && normalized >= 1 ? normalized : undefined
@@ -503,8 +509,8 @@ export function format(
 	const LAST_SEMICOLON = minify ? EMPTY_STRING : ';'
 
 	// First pass: collect all comments
-	let comments: number[] = []
-	let ast = parse(css, {
+	const comments: number[] = []
+	const ast = parse(css, {
 		parse_atrule_preludes: false,
 		on_comment: minify
 			? undefined
@@ -533,10 +539,14 @@ export function format(
 
 		let buffer = EMPTY_STRING
 		for (let i = 0; i < comments.length; i += 2) {
-			let start = comments[i]
-			if (start === undefined || start < after) continue
-			let end = comments[i + 1]
-			if (end === undefined || end > before) break
+			const start = comments[i]
+			if (start === undefined || start < after) {
+				continue
+			}
+			const end = comments[i + 1]
+			if (end === undefined || end > before) {
+				break
+			}
 
 			if (buffer.length > 0) {
 				buffer += NEWLINE + indent(level)
@@ -548,11 +558,11 @@ export function format(
 
 	/** Prints a rule's selector list one selector per line, e.g. `.a,\n.b {`. */
 	function print_rule_selectors(node: SelectorList): string {
-		let lines: string[] = []
+		const lines: string[] = []
 		let prev_end: number | undefined
 		node.for_each((selector) => {
 			if (prev_end !== undefined) {
-				let comment = get_comment(prev_end, selector.start)
+				const comment = get_comment(prev_end, selector.start)
 				if (comment) {
 					lines.push(indent(depth) + comment)
 				}
@@ -569,10 +579,10 @@ export function format(
 	}
 
 	function print_block(node: Block): string {
-		let lines = []
+		const lines = []
 		depth++
 
-		let comment_before_first = get_comment(node.start, node.first_child?.start ?? node.end)
+		const comment_before_first = get_comment(node.start, node.first_child?.start ?? node.end)
 		if (comment_before_first) {
 			lines.push(indent(depth) + comment_before_first)
 		}
@@ -581,16 +591,16 @@ export function format(
 
 		node.for_each((child) => {
 			if (prev_end !== undefined) {
-				let comment = get_comment(prev_end, child.start)
+				const comment = get_comment(prev_end, child.start)
 				if (comment) {
 					lines.push(indent(depth) + comment)
 				}
 			}
 
 			if (is_declaration(child)) {
-				let is_last = !child.has_next || !is_declaration(child.next_sibling)
-				let declaration = format_declaration(child, { minify, tab_size }, depth)
-				let semi = is_last ? LAST_SEMICOLON : ';'
+				const is_last = !child.has_next || !is_declaration(child.next_sibling)
+				const declaration = format_declaration(child, { minify, tab_size }, depth)
+				const semi = is_last ? LAST_SEMICOLON : ';'
 				lines.push(indent(depth) + declaration + semi)
 			} else if (is_rule(child)) {
 				if (prev_end !== undefined && lines.length > 0) {
@@ -607,7 +617,7 @@ export function format(
 			prev_end = child.end
 		})
 
-		let comment_after_last = get_comment(prev_end, node.end)
+		const comment_after_last = get_comment(prev_end, node.end)
 		if (comment_after_last) {
 			lines.push(indent(depth) + comment_after_last)
 		}
@@ -618,9 +628,9 @@ export function format(
 	}
 
 	function print_rule(node: Rule): string {
-		let block_has_content =
+		const block_has_content =
 			node.block && (node.block.has_children || get_comment(node.block.start, node.block.end))
-		let lines = []
+		const lines = []
 
 		if (node.has_prelude && is_selector_list(node.prelude)) {
 			let list = print_rule_selectors(node.prelude)
@@ -631,7 +641,7 @@ export function format(
 				list = indent(depth)
 			}
 
-			let comment = get_comment(node.first_child?.end, node.block?.start)
+			const comment = get_comment(node.first_child?.end, node.block?.start)
 			if (comment) {
 				list += NEWLINE + indent(depth) + comment
 			}
@@ -656,7 +666,7 @@ export function format(
 			name += SPACE + format_atrule_prelude(node.prelude.text, { minify })
 		}
 
-		let block_has_content =
+		const block_has_content =
 			node.has_block && (!node.block.is_empty || !!get_comment(node.block.start, node.block.end))
 		if (node.has_block) {
 			name += OPTIONAL_SPACE + '{'
@@ -674,14 +684,14 @@ export function format(
 	}
 
 	function print_stylesheet(node: StyleSheet): string {
-		let lines = []
+		const lines = []
 
 		if (node.child_count === 0) {
 			return get_comment(0, node.end, 0)
 		}
 
 		if (node.has_children) {
-			let comment_before_first = get_comment(0, node.first_child!.start, 0)
+			const comment_before_first = get_comment(0, node.first_child!.start, 0)
 			if (comment_before_first) {
 				lines.push(comment_before_first)
 			}
@@ -691,7 +701,7 @@ export function format(
 
 		node.for_each((child) => {
 			if (prev_end !== undefined) {
-				let comment = get_comment(prev_end, child.start, 0)
+				const comment = get_comment(prev_end, child.start, 0)
 				if (comment) {
 					lines.push(comment)
 				}
@@ -706,7 +716,7 @@ export function format(
 			prev_end = child.end
 
 			if (child.has_next) {
-				let next_has_comment =
+				const next_has_comment =
 					child.next_sibling && get_comment(child.end, child.next_sibling.start, 0)
 				if (!next_has_comment) {
 					lines.push(EMPTY_STRING)
@@ -714,7 +724,7 @@ export function format(
 			}
 		})
 
-		let comment_after_last = get_comment(prev_end, node.end, 0)
+		const comment_after_last = get_comment(prev_end, node.end, 0)
 		if (comment_after_last) {
 			lines.push(comment_after_last)
 		}

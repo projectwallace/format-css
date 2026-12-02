@@ -1,14 +1,14 @@
 import { test, expect } from 'vitest'
-import { format } from '../src/lib/index.js'
+import { format } from '../src/lib/index.ts'
 
-let fixture = `
+const fixture = `
 	selector {
 		color: red;
 	}
 `
 
 test('tab_size: 2', () => {
-	let actual = format(
+	const actual = format(
 		`
 		selector {
 			color: red;
@@ -22,7 +22,7 @@ test('tab_size: 2', () => {
 	`,
 		{ tab_size: 2 },
 	)
-	let expected = `selector {
+	const expected = `selector {
   color: red;
 }
 
@@ -34,7 +34,7 @@ test('tab_size: 2', () => {
 	expect(actual).toEqual(expected)
 })
 
-let default_indentation = format(fixture)
+const default_indentation = format(fixture)
 
 test('invalid tab_size: 0 falls back to default tab indentation', () => {
 	expect(format(fixture, { tab_size: 0 })).toEqual(default_indentation)
@@ -66,10 +66,10 @@ test('invalid tab_size does not throw', () => {
 })
 
 test('combine tab_size and minify', () => {
-	let actual = format(fixture, {
+	const actual = format(fixture, {
 		tab_size: 2,
 		minify: true,
 	})
-	let expected = `selector{color:red}`
+	const expected = `selector{color:red}`
 	expect(actual).toEqual(expected)
 })
