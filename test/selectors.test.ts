@@ -1,14 +1,14 @@
 import { test, expect } from 'vitest'
-import { format, minify } from '../src/lib/index.js'
+import { format, minify } from '../src/lib/index.ts'
 
 test('A single selector is rendered without a trailing comma', () => {
-	let actual = format('a {}')
-	let expected = 'a {}'
+	const actual = format('a {}')
+	const expected = 'a {}'
 	expect(actual).toEqual(expected)
 })
 
 test('Multiple selectors are placed on a new line, separated by commas', () => {
-	let actual = format(`
+	const actual = format(`
 		selector1,
 			selector1a,
 			selector1b,
@@ -18,7 +18,7 @@ test('Multiple selectors are placed on a new line, separated by commas', () => {
 		selector3 {
 		}
 	`)
-	let expected = `selector1,
+	const expected = `selector1,
 selector1a,
 selector1b,
 selector1aa,
@@ -29,76 +29,76 @@ selector3 {}`
 })
 
 test('formats multiline selectors on a single line', () => {
-	let actual = format(`
+	const actual = format(`
 a.b
  .c .d
    .e .f {
 color: green }
 	`)
-	let expected = `a.b .c .d .e .f {
+	const expected = `a.b .c .d .e .f {
 	color: green;
 }`
 	expect(actual).toEqual(expected)
 })
 
 test('formats simple selector combinators', () => {
-	let actual = format(`
+	const actual = format(`
 		a>b,
 		a>b~c  d,
 		.article-content ol li>* {}
 	`)
-	let expected = `a > b,
+	const expected = `a > b,
 a > b ~ c d,
 .article-content ol li > * {}`
 	expect(actual).toEqual(expected)
 })
 
 test('lowercases type selectors', () => {
-	let actual = format(`
+	const actual = format(`
 		A,
 		B,
 		C {}
 	`)
-	let expected = `a,
+	const expected = `a,
 b,
 c {}`
 	expect(actual).toEqual(expected)
 })
 
 test('formats nested selector combinators', () => {
-	let fixtures = [
+	const fixtures = [
 		[`:where(a+b) {}`, `:where(a + b) {}`],
 		[`:where(:is(ol,ul)) {}`, `:where(:is(ol, ul)) {}`],
 		[`li:nth-of-type(1) {}`, `li:nth-of-type(1) {}`],
 		[`li:nth-of-type(2n) {}`, `li:nth-of-type(2n) {}`],
 	]
 
-	for (let [css, expected] of fixtures) {
-		let actual = format(css)
+	for (const [css, expected] of fixtures) {
+		const actual = format(css)
 		expect(actual).toEqual(expected)
 	}
 })
 
 test('formats pseudo selectors', () => {
-	let css = `
+	const css = `
 		a::before,
 		a::after,
 		b:before,
 		b:after,
 		c::first-letter {}
 		`
-	let expected = `a::before,
+	const expected = `a::before,
 a::after,
 b::before,
 b::after,
 c::first-letter {}`
 
-	let actual = format(css)
+	const actual = format(css)
 	expect(actual).toEqual(expected)
 })
 
 test('formats pseudo elements with odd casing', () => {
-	let css = `
+	const css = `
 		a::Before,
 		a::After,
 		b:Before,
@@ -106,14 +106,14 @@ test('formats pseudo elements with odd casing', () => {
 		c:After,
 		d::First-letter {}
 		`
-	let expected = `a::before,
+	const expected = `a::before,
 a::after,
 b::before,
 b::after,
 c::after,
 d::first-letter {}`
 
-	let actual = format(css)
+	const actual = format(css)
 	expect(actual).toEqual(expected)
 })
 
@@ -126,7 +126,7 @@ test.each([
 	[`li:nth-child(-n+3 of li.important) {}`, `li:nth-child(-n + 3 of li.important) {}`],
 	[`p:nth-child(n+8):nth-child(-n+15) {}`, `p:nth-child(n + 8):nth-child(-n + 15) {}`],
 ])('formats nth selector: %s', (css, expected) => {
-	let actual = format(css)
+	const actual = format(css)
 	expect(actual).toEqual(expected)
 })
 
@@ -139,35 +139,35 @@ test.each([
 	[`li:nth-child(-n+3 of li.important) {}`, `li:nth-child(-n+3 of li.important){}`],
 	[`p:nth-child(n+8):nth-child(-n+15) {}`, `p:nth-child(n+8):nth-child(-n+15){}`],
 ])('minifies nth selector: %s', (css, expected) => {
-	let actual = format(css, { minify: true })
+	const actual = format(css, { minify: true })
 	expect(actual).toEqual(expected)
 })
 
 test('formats multiline selectors', () => {
-	let actual = format(`
+	const actual = format(`
 		a:is(
 			a,
 			b,
 			c
 		) {}
 	`)
-	let expected = `a:is(a, b, c) {}`
+	const expected = `a:is(a, b, c) {}`
 	expect(actual).toEqual(expected)
 })
 
 test('format nesting selectors', () => {
-	let actual = format(`
+	const actual = format(`
 		& a {}
 		b & c {}
 	`)
-	let expected = `& a {}
+	const expected = `& a {}
 
 b & c {}`
 	expect(actual).toEqual(expected)
 })
 
 test('prints all possible attribute selectors', () => {
-	let actual = format(`
+	const actual = format(`
 		[title="test"],
 		[title|="test"],
 		[title^="test"],
@@ -175,7 +175,7 @@ test('prints all possible attribute selectors', () => {
 		[title$="test"],
 		[title~="test"] {}
 	`)
-	let expected = `[title="test"],
+	const expected = `[title="test"],
 [title|="test"],
 [title^="test"],
 [title*="test"],
@@ -185,61 +185,61 @@ test('prints all possible attribute selectors', () => {
 })
 
 test('forces attribute selectors to have quoted values', () => {
-	let actual = format(`
+	const actual = format(`
 		[title=foo],
 		[title="bar"],
 		[title='baz'] {}
 	`)
-	let expected = `[title="foo"],
+	const expected = `[title="foo"],
 [title="bar"],
 [title="baz"] {}`
 	expect(actual).toEqual(expected)
 })
 
 test('lowercases attribute selector names', () => {
-	let actual = format(`[HREF] {}`)
-	let expected = `[href] {}`
+	const actual = format(`[HREF] {}`)
+	const expected = `[href] {}`
 	expect(actual).toEqual(expected)
 })
 
 test('lowercases attribute selector name but keeps the value as-is', () => {
-	let actual = format(`[HREF=Some-Value] {}`)
-	let expected = `[href="Some-Value"] {}`
+	const actual = format(`[HREF=Some-Value] {}`)
+	const expected = `[href="Some-Value"] {}`
 	expect(actual).toEqual(expected)
 })
 
 test('adds a space before attribute selector flags', () => {
-	let actual = format(`
+	const actual = format(`
 		[title="foo" i],
 		[title="baz"i],
 		[title=foo S] {}
 	`)
-	let expected = `[title="foo" i],
+	const expected = `[title="foo" i],
 [title="baz" i],
 [title="foo" s] {}`
 	expect(actual).toEqual(expected)
 })
 
 test('formats :lang correctly', () => {
-	let actual = format(`:lang("nl","de", en-US),li:nth-child() {}`)
-	let expected = `:lang("nl", "de", "en-US"),
+	const actual = format(`:lang("nl","de", en-US),li:nth-child() {}`)
+	const expected = `:lang("nl", "de", "en-US"),
 li:nth-child() {}`
 	expect(actual).toEqual(expected)
 })
 
 test(`formats ::highlight and ::highlight(Name) correctly`, () => {
-	let actual = format(`::highlight,::highlight(Name),::highlight(my-thing) {}`)
-	let expected = `::highlight,
+	const actual = format(`::highlight,::highlight(Name),::highlight(my-thing) {}`)
+	const expected = `::highlight,
 ::highlight(Name),
 ::highlight(my-thing) {}`
 	expect(actual).toEqual(expected)
 })
 
 test('formats keyframes selectors (50%) correctly', () => {
-	let actual = format(
+	const actual = format(
 		`@keyframes Toastify__bounceInUp { 0% {animation-timing-function: cubic-bezier(.215, .61, .355, 1);} 50% {} 80%,to {} }`,
 	)
-	let expected = `@keyframes Toastify__bounceInUp {
+	const expected = `@keyframes Toastify__bounceInUp {
 	0% {
 		animation-timing-function: cubic-bezier(.215, .61, .355, 1);
 	}
@@ -253,23 +253,23 @@ test('formats keyframes selectors (50%) correctly', () => {
 })
 
 test('formats unknown pseudos correctly', () => {
-	let actual = format(`
+	const actual = format(`
 		::foo-bar,
 		:unkown-thing(),
 		:unnowkn(kjsa.asddk,asd) {}
 	`)
-	let expected = `::foo-bar,
+	const expected = `::foo-bar,
 :unkown-thing(),
 :unnowkn(kjsa.asddk, asd) {}`
 	expect(actual).toEqual(expected)
 })
 
 test('handles syntax errors', () => {
-	let actual = format(`
+	const actual = format(`
 		test,
 		@test {}
 	`)
-	let expected = `test {}`
+	const expected = `test {}`
 	expect(actual).toEqual(expected)
 })
 
@@ -283,19 +283,19 @@ test.each([
 	[`|* {}`, `|* {}`],
 	[`ns|div, ns|span {}`, `ns|div,\nns|span {}`],
 ])('formats namespace selectors: %s', (css, expected) => {
-	let actual = format(css)
+	const actual = format(css)
 	expect(actual).toEqual(expected)
 })
 
 test('whitespace before a comma does not leave a trailing combinator', () => {
-	let actual = format('a > b , c {}')
-	let expected = 'a > b,\nc {}'
+	const actual = format('a > b , c {}')
+	const expected = 'a > b,\nc {}'
 	expect(actual).toEqual(expected)
 })
 
 test('formats :lang() with multiple identifiers', () => {
-	let actual = format(`:lang(en,nl),a:lang(en-US , nl){}`)
-	let expected = `:lang("en", "nl"),
+	const actual = format(`:lang(en,nl),a:lang(en-US , nl){}`)
+	const expected = `:lang("en", "nl"),
 a:lang("en-US", "nl") {}`
 	expect(actual).toEqual(expected)
 })

@@ -14,22 +14,22 @@ import {
 	format_declaration,
 	format_value,
 	unquote,
-} from '../src/lib/index.js'
+} from '../src/lib/index.ts'
 
 test('empty input', () => {
-	let actual = format(``)
-	let expected = ``
+	const actual = format(``)
+	const expected = ``
 	expect(actual).toEqual(expected)
 })
 
 test('handles invalid input', () => {
-	let actual = format(`;`)
-	let expected = ``
+	const actual = format(`;`)
+	const expected = ``
 	expect(actual).toEqual(expected)
 })
 
 test('Vadim Makeevs example works', () => {
-	let actual = format(`
+	const actual = format(`
 	@layer what {
 		@container (width > 0) {
 			ul:has(:nth-child(1 of li)) {
@@ -42,7 +42,7 @@ test('Vadim Makeevs example works', () => {
 		}
 	}
 	`)
-	let expected = `@layer what {
+	const expected = `@layer what {
 	@container (width > 0) {
 		ul:has(:nth-child(1 of li)) {
 			@media (height > 0) {
@@ -57,11 +57,11 @@ test('Vadim Makeevs example works', () => {
 })
 
 test('format minified Vadims example', () => {
-	let actual = format(
+	const actual = format(
 		`@layer what{@container (width>0){@media (min-height:.001px){ul:has(:nth-child(1 of li)):hover{--is:this}}}}`,
 	)
 
-	let expected = `@layer what {
+	const expected = `@layer what {
 	@container (width > 0) {
 		@media (min-height: .001px) {
 			ul:has(:nth-child(1 of li)):hover {
@@ -74,8 +74,8 @@ test('format minified Vadims example', () => {
 })
 
 test('minify keeps already-minified CSS unchanged', () => {
-	let input = `@layer what{@container (width>0){@media (min-height:.001px){ul:has(:nth-child(1 of li)):hover{--is:this}}}}`
-	let actual = minify(input)
+	const input = `@layer what{@container (width>0){@media (min-height:.001px){ul:has(:nth-child(1 of li)):hover{--is:this}}}}`
+	const actual = minify(input)
 	expect(actual).toEqual(input)
 })
 
@@ -145,69 +145,69 @@ describe('format_atrule_prelude', () => {
 
 describe('format_selector', () => {
 	test('type selector', () => {
-		let node = parse_selector('div')
+		const node = parse_selector('div')
 		expect(format_selector(node)).toBe('div')
 	})
 
 	test('class selector', () => {
-		let node = parse_selector('.foo')
+		const node = parse_selector('.foo')
 		expect(format_selector(node)).toBe('.foo')
 	})
 
 	test('combinator keeps spaces by default', () => {
-		let node = parse_selector('div > span')
+		const node = parse_selector('div > span')
 		expect(format_selector(node)).toBe('div > span')
 	})
 
 	test('combinator removes spaces when minified', () => {
-		let node = parse_selector('div > span')
+		const node = parse_selector('div > span')
 		expect(format_selector(node, { minify: true })).toBe('div>span')
 	})
 
 	test('selector list', () => {
-		let node = parse_selector_list('div, span')
+		const node = parse_selector_list('div, span')
 		expect(format_selector_list(node)).toBe('div, span')
 	})
 
 	test('selector list minified', () => {
-		let node = parse_selector_list('div, span')
+		const node = parse_selector_list('div, span')
 		expect(format_selector_list(node, { minify: true })).toBe('div,span')
 	})
 
 	test('pseudo-class', () => {
-		let node = parse_selector('a:hover')
+		const node = parse_selector('a:hover')
 		expect(format_selector(node)).toBe('a:hover')
 	})
 })
 
 describe('format_declaration', () => {
 	test('basic property and value', () => {
-		let node = parse_declaration('color: red')
+		const node = parse_declaration('color: red')
 		expect(format_declaration(node)).toBe('color: red')
 	})
 
 	test('minified removes space after colon', () => {
-		let node = parse_declaration('color: red')
+		const node = parse_declaration('color: red')
 		expect(format_declaration(node, { minify: true })).toBe('color:red')
 	})
 
 	test('uppercased property is lowercased', () => {
-		let node = parse_declaration('COLOR: red')
+		const node = parse_declaration('COLOR: red')
 		expect(format_declaration(node)).toBe('color: red')
 	})
 
 	test('custom property preserves casing', () => {
-		let node = parse_declaration('--myVar: 1')
+		const node = parse_declaration('--myVar: 1')
 		expect(format_declaration(node)).toBe('--myVar: 1')
 	})
 
 	test('!important', () => {
-		let node = parse_declaration('color: red !IMPORTANT')
+		const node = parse_declaration('color: red !IMPORTANT')
 		expect(format_declaration(node)).toBe('color: red !important')
 	})
 
 	test('!important minified', () => {
-		let node = parse_declaration('color: red !important')
+		const node = parse_declaration('color: red !important')
 		expect(format_declaration(node, { minify: true })).toBe('color:red!important')
 	})
 })
@@ -219,18 +219,18 @@ describe('format_value', () => {
 	})
 
 	test('simple keyword', () => {
-		let value = parse_value('red')
+		const value = parse_value('red')
 		expect(format_value(value)).toBe('red')
 	})
 
 	test('calc with + always keeps spaces', () => {
-		let value = parse_value('calc(1px + 2px)')
+		const value = parse_value('calc(1px + 2px)')
 		expect(format_value(value)).toBe('calc(1px + 2px)')
 		expect(format_value(value, { minify: true })).toBe('calc(1px + 2px)')
 	})
 
 	test('calc with * uses optional space', () => {
-		let value = parse_value('calc(1px * 2)')
+		const value = parse_value('calc(1px * 2)')
 		expect(format_value(value)).toBe('calc(1px * 2)')
 		expect(format_value(value, { minify: true })).toBe('calc(1px*2)')
 	})

@@ -1,16 +1,16 @@
 import { test, expect, describe, vi } from 'vitest'
 import { resolve } from 'node:path'
-import { parse_arguments, run } from './cli.js'
+import { parse_arguments, run } from './cli.ts'
 
 describe('parse_arguments', () => {
 	describe('files', () => {
 		test('no files returns empty array', () => {
-			let result = parse_arguments([])
+			const result = parse_arguments([])
 			expect(result.files).toEqual([])
 		})
 
 		test('valid file path is resolved to absolute path', () => {
-			let result = parse_arguments(['styles.css'])
+			const result = parse_arguments(['styles.css'])
 			expect(result.files).toEqual([resolve('styles.css')])
 		})
 
@@ -25,7 +25,7 @@ describe('parse_arguments', () => {
 		})
 
 		test('multiple valid files are all resolved', () => {
-			let result = parse_arguments(['a.css', 'b.css'])
+			const result = parse_arguments(['a.css', 'b.css'])
 			expect(result.files).toEqual([resolve('a.css'), resolve('b.css')])
 		})
 	})
@@ -93,34 +93,34 @@ describe('run', () => {
 	}
 
 	test('--help shows help text', async () => {
-		let io = make_io({ isTTY: true })
+		const io = make_io({ isTTY: true })
 		await run(['--help'], io)
 		expect(io.write).toHaveBeenCalledOnce()
 		expect(io.write.mock.calls[0][0]).toContain('USAGE')
 	})
 
 	test('-h shows help text', async () => {
-		let io = make_io({ isTTY: true })
+		const io = make_io({ isTTY: true })
 		await run(['-h'], io)
 		expect(io.write).toHaveBeenCalledOnce()
 		expect(io.write.mock.calls[0][0]).toContain('USAGE')
 	})
 
 	test('no files and isTTY shows help text', async () => {
-		let io = make_io({ isTTY: true })
+		const io = make_io({ isTTY: true })
 		await run([], io)
 		expect(io.write.mock.calls[0][0]).toContain('USAGE')
 	})
 
 	test('reads from stdin when no files and not a TTY', async () => {
-		let io = make_io({ isTTY: false })
+		const io = make_io({ isTTY: false })
 		await run([], io)
 		expect(io.readStdin).toHaveBeenCalledOnce()
 		expect(io.write).toHaveBeenCalledOnce()
 	})
 
 	test('formats file and writes output', async () => {
-		let io = make_io({ readFile: vi.fn<() => string>(() => 'a{color:red}') })
+		const io = make_io({ readFile: vi.fn<() => string>(() => 'a{color:red}') })
 		await run(['styles.css'], io)
 		expect(io.readFile).toHaveBeenCalledOnce()
 		expect(io.write).toHaveBeenCalledOnce()
@@ -128,26 +128,26 @@ describe('run', () => {
 	})
 
 	test('formats multiple files', async () => {
-		let io = make_io({ readFile: vi.fn<() => string>(() => 'a{color:red}') })
+		const io = make_io({ readFile: vi.fn<() => string>(() => 'a{color:red}') })
 		await run(['a.css', 'b.css'], io)
 		expect(io.readFile).toHaveBeenCalledTimes(2)
 		expect(io.write).toHaveBeenCalledTimes(2)
 	})
 
 	test('--minify minifies the output', async () => {
-		let io = make_io({ readFile: vi.fn<() => string>(() => 'a { color: red; }') })
+		const io = make_io({ readFile: vi.fn<() => string>(() => 'a { color: red; }') })
 		await run(['styles.css', '--minify'], io)
 		expect(io.write.mock.calls[0][0]).toBe('a{color:red}')
 	})
 
 	test('--tab-size=2 uses 2-space indentation', async () => {
-		let io = make_io({ readFile: vi.fn<() => string>(() => 'a{color:red}') })
+		const io = make_io({ readFile: vi.fn<() => string>(() => 'a{color:red}') })
 		await run(['styles.css', '--tab-size=2'], io)
 		expect(io.write.mock.calls[0][0]).toContain('  color')
 	})
 
 	test('path traversal throws', async () => {
-		let io = make_io()
+		const io = make_io()
 		await expect(run(['../../etc/passwd'], io)).rejects.toThrow('Invalid path: ../../etc/passwd')
 	})
 })
