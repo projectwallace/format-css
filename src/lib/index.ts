@@ -46,6 +46,7 @@ import {
 	type Atrule,
 	type StyleSheet,
 	type CSSNode,
+	type WithChildren,
 } from '@projectwallace/css-parser'
 
 const SPACE = ' '
@@ -129,7 +130,7 @@ function print_if_condition(
 		return name + '(' + format_atrule_prelude(inner, { minify }) + ')'
 	}
 	if (is_if_condition(condition)) {
-		const parts = condition.children.map((child) => print_if_condition(child, minify))
+		const parts = condition.map((child) => print_if_condition(child, minify))
 		return parts.join(SPACE)
 	}
 	return print_identifier(condition.text)
@@ -155,7 +156,7 @@ function print_if_branch(
 
 /** Prints an `if(...)` value function, one condition/value branch per line. */
 function print_if(node: Function, depth: number, minify: boolean, tab_size?: number): string {
-	const branches = node.children as IfBranch[]
+	const branches = node as unknown as WithChildren<IfBranch>
 
 	if (minify) {
 		const parts = branches.map((branch) =>
@@ -173,21 +174,21 @@ function print_if(node: Function, depth: number, minify: boolean, tab_size?: num
 }
 
 function print_list(
-	nodes: CSSNode[],
+	nodes: WithChildren<CSSNode>,
 	optional_space = SPACE,
 	depth = 0,
 	minify = false,
 	tab_size?: number,
 ): string {
-	const parts = []
-	for (const node of nodes) {
+	const parts: (string | number | undefined)[] = []
+	nodes.for_each((node) => {
 		if (is_function(node)) {
 			// An `if(...)` value function has `IfBranch` children instead of ordinary value nodes
 			if (str_equals('if', node.name) && node.first_child && is_if_branch(node.first_child)) {
 				parts.push(print_if(node, depth, minify, tab_size))
 			} else {
 				const fn = print_identifier(node.name)
-				parts.push(fn, '(', print_list(node.children, optional_space, depth, minify, tab_size), ')')
+				parts.push(fn, '(', print_list(node, optional_space, depth, minify, tab_size), ')')
 			}
 		} else if (is_dimension(node)) {
 			parts.push(node.value, node.unit?.toLowerCase())
@@ -196,7 +197,7 @@ function print_list(
 		} else if (is_operator(node)) {
 			parts.push(print_operator(node, optional_space))
 		} else if (is_parenthesis(node)) {
-			parts.push('(', print_list(node.children, optional_space, depth, minify, tab_size), ')')
+			parts.push('(', print_list(node, optional_space, depth, minify, tab_size), ')')
 		} else if (is_url(node) && node.value) {
 			// Lowercase the `url(` keyword but leave quote style untouched. A Url node's text
 			// always starts with `url(` (any casing), that's how the parser identifies it.
@@ -208,7 +209,7 @@ function print_list(
 		if (!is_operator(node) && node.has_next && !is_operator(node.next_sibling)) {
 			parts.push(SPACE)
 		}
-	}
+	})
 
 	return parts.join(EMPTY_STRING)
 }
@@ -224,7 +225,7 @@ export function format_value(
 		return EMPTY_STRING
 	}
 	const optional_space = minify ? EMPTY_STRING : SPACE
-	return print_list(value.children, optional_space, depth, minify, tab_size)
+	return print_list(value, optional_space, depth, minify, tab_size)
 }
 
 export function format_declaration(
@@ -340,7 +341,7 @@ function print_pseudo_selector(
 		parts.push('(')
 		if (name === 'highlight') {
 			// `::highlight()` takes a custom-ident, not a selector list
-			parts.push(print_list(node.children, optional_space))
+			parts.push(print_list(node, optional_space))
 		} else {
 			parts.push(print_selector_list(node, optional_space))
 		}
@@ -387,7 +388,7 @@ function print_selector_component(
 
 /** Prints a single complex selector, e.g. `div > .foo:hover`. */
 function print_selector(node: Selector, optional_space = SPACE): string {
-	return node.children
+	return node
 		.map((child, i) => print_selector_component(child, optional_space, i === 0))
 		.join(EMPTY_STRING)
 }
