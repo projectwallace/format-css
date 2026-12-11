@@ -85,13 +85,19 @@ test('formats pseudo selectors', () => {
 		a::after,
 		b:before,
 		b:after,
-		c::first-letter {}
+		c::first-letter,
+		d:first-letter,
+		e::first-line,
+		f:first-line {}
 		`
 	const expected = `a::before,
 a::after,
 b::before,
 b::after,
-c::first-letter {}`
+c::first-letter,
+d::first-letter,
+e::first-line,
+f::first-line {}`
 
 	const actual = format(css)
 	expect(actual).toEqual(expected)
@@ -104,14 +110,18 @@ test('formats pseudo elements with odd casing', () => {
 		b:Before,
 		b:After,
 		c:After,
-		d::First-letter {}
+		d::First-letter,
+		e:First-Letter,
+		f:First-Line {}
 		`
 	const expected = `a::before,
 a::after,
 b::before,
 b::after,
 c::after,
-d::first-letter {}`
+d::first-letter,
+e::first-letter,
+f::first-line {}`
 
 	const actual = format(css)
 	expect(actual).toEqual(expected)

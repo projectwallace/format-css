@@ -89,6 +89,9 @@ function print_attribute_selector(node: AttributeSelector): string {
 	return parts.join(EMPTY_STRING)
 }
 
+/** Pseudo-elements that may be written with a single colon for backwards compatibility */
+const LEGACY_PSEUDO_ELEMENTS = new Set(['before', 'after', 'first-line', 'first-letter'])
+
 /** Prints a pseudo-class or pseudo-element, e.g. `:hover` or `::before` or `:is(a, b)`. */
 function print_pseudo_selector(
 	node: PseudoClassSelector | PseudoElementSelector,
@@ -98,7 +101,7 @@ function print_pseudo_selector(
 	const name = print_identifier(node.name)
 
 	// Legacy pseudo-elements or actual pseudo-elements use double colon
-	if (name === 'before' || name === 'after' || is_pseudo_element_selector(node)) {
+	if (LEGACY_PSEUDO_ELEMENTS.has(name) || is_pseudo_element_selector(node)) {
 		parts.push(':')
 	}
 
