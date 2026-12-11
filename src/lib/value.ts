@@ -25,9 +25,10 @@ import {
 	print_identifier,
 	print_string,
 	print_indent,
+	print_url,
 	type FormatOptions,
 } from './utils.ts'
-import { format_atrule_prelude } from './atrule-prelude.ts'
+import { print_prelude_function } from './atrule-prelude.ts'
 
 const FONT_SLASH_RE = /\s*\/\s*/
 
@@ -49,19 +50,14 @@ function print_operator(node: Operator, optional_space = SPACE): string {
 /**
  * Prints an `if()` branch condition: `style()`/`supports()`/`media()`, the
  * `else` keyword, or a compound `not`/`and`/`or` condition combining several
- * of those. The function's argument list is the same grammar as a
- * `@supports`/`@media` prelude, so it's normalized through that same
- * string-based prelude formatter; only the function name itself is lowercased
- * separately, since `format_atrule_prelude` doesn't know to touch it.
+ * of those. The function arguments share the @media/@supports prelude grammar.
  */
 function print_if_condition(
 	condition: IfBranch['condition'] | IfCondition['children'][number],
 	minify: boolean,
 ): string {
 	if (is_function(condition)) {
-		const name = print_identifier(condition.name)
-		const inner = condition.value ?? ''
-		return name + '(' + format_atrule_prelude(inner, { minify }) + ')'
+		return print_prelude_function(condition, minify)
 	}
 	if (is_if_condition(condition)) {
 		const parts = condition.map((child) => print_if_condition(child, minify))
@@ -132,10 +128,8 @@ export function print_list(
 			parts.push(print_operator(node, optional_space))
 		} else if (is_parenthesis(node)) {
 			parts.push('(', print_list(node, optional_space, depth, minify, tab_size), ')')
-		} else if (is_url(node) && node.value) {
-			// Lowercase the `url(` keyword but leave quote style untouched. A Url node's text
-			// always starts with `url(` (any casing), that's how the parser identifies it.
-			parts.push('url(' + node.text.slice(4))
+		} else if (is_url(node)) {
+			parts.push(print_url(node))
 		} else {
 			parts.push(node.text)
 		}

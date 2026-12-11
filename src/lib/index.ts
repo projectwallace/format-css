@@ -13,7 +13,7 @@ import {
 import { SPACE, EMPTY_STRING, print_identifier, print_indent, type FormatOptions } from './utils.ts'
 import { format_declaration } from './value.ts'
 import { print_selector } from './selector.ts'
-import { format_atrule_prelude } from './atrule-prelude.ts'
+import { print_atrule_prelude } from './atrule-prelude.ts'
 
 export { unquote, type FormatOptions } from './utils.ts'
 export { format_value, format_declaration } from './value.ts'
@@ -41,7 +41,6 @@ export function format(
 	// First pass: collect all comments
 	const comments: number[] = []
 	const ast = parse(css, {
-		parse_atrule_preludes: false,
 		on_comment: minify
 			? undefined
 			: ({ start, end }) => {
@@ -193,7 +192,7 @@ export function format(
 	function print_atrule(node: Atrule): string {
 		let name = '@' + print_identifier(node.name!)
 		if (node.prelude) {
-			name += SPACE + format_atrule_prelude(node.prelude.text, { minify })
+			name += SPACE + print_atrule_prelude(node, minify)
 		}
 
 		const block_has_content =
