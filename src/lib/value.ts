@@ -126,7 +126,10 @@ export function print_list(
 			}
 		} else if (is_dimension(node)) {
 			// `value` is numeric, so an explicit `+` sign has to be kept from the source
-			parts.push(node.text.startsWith('+') ? '+' : undefined, node.value, node.unit?.toLowerCase())
+			if (node.text.startsWith('+')) {
+				parts.push('+')
+			}
+			parts.push(node.value, node.unit?.toLowerCase())
 		} else if (is_string(node)) {
 			parts.push(print_string(node.text))
 		} else if (is_operator(node)) {
