@@ -84,6 +84,10 @@ function print_supports_query(node: SupportsQuery, minify: boolean): string {
 /** Prints `style()`, `selector()`, `media()` (in `if()`), and @import's `layer()` and `supports()` */
 export function print_prelude_function(node: Function, minify: boolean): string {
 	const name = print_identifier(node.name)
+	// A function whose arguments the parser did not model, e.g. `layer(foo)` in `@media`
+	if (!node.has_children) {
+		return node.text
+	}
 	// `selector(...)` takes a selector list, not a declaration.
 	if (str_equals('selector', name) && node.has_children && is_selector_list(node.first_child)) {
 		return name + '(' + format_selector_list(node.first_child, { minify }) + ')'

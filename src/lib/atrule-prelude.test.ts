@@ -66,8 +66,8 @@ describe('format_atrule_prelude', () => {
 		expect(format_atrule_prelude('  (width>0)  ')).toBe('(width > 0)')
 	})
 
-	test('keeps input that does not fit the grammar instead of dropping any of it', () => {
-		expect(format_atrule_prelude('(width > 0)and(height > 0)')).toBe('(width > 0)and(height > 0)')
+	test('keeps functions and input that does not fit the grammar instead of dropping any of it', () => {
+		expect(format_atrule_prelude('(width > 0)and(height > 0)')).toBe('(width > 0) and(height > 0)')
 		expect(format_atrule_prelude('not(color)')).toBe('not(color)')
 		expect(format_atrule_prelude('LAYER(default)')).toBe('LAYER(default)')
 		expect(format_atrule_prelude('screen; a { color: red }')).toBe('screen; a { color: red }')
@@ -96,6 +96,7 @@ describe('print_atrule_prelude', () => {
 			['(width>=300px)', '(width >= 300px)'],
 			['(200px<width<1000px)', '(200px < width < 1000px)'],
 			['(min-width:calc(1px + 2px * 3))', '(min-width: calc(1px + 2px * 3))'],
+			['(a:1) and foo(bar)', '(a: 1) and foo(bar)'],
 		])('format %s', (prelude, expected) => {
 			expect(print(`@media ${prelude}{}`)).toBe(expected)
 		})
@@ -110,19 +111,20 @@ describe('print_atrule_prelude', () => {
 			expect(print(`@media ${prelude}{}`, true)).toBe(expected)
 		})
 
-		test('keeps a prelude the parser cannot fully parse as-is', () => {
+		test('keeps `and(` after a feature as a function', () => {
 			expect(print('@media (min-width:768px)and(max-width:1024px){}')).toBe(
-				'(min-width:768px)and(max-width:1024px)',
+				'(min-width: 768px) and(max-width:1024px)',
 			)
 		})
 
 		test.each([
 			'not(color)',
 			'LAYER(default)',
+			'layer(foo)',
+			'media(color)',
 			'screen and not(color)',
 			'screen, foo(bar)',
-			'(a:1) and foo(bar)',
-		])('keeps %s as-is: the parser splits it into broken queries', (prelude) => {
+		])('keeps %s as-is: functions are not formatted', (prelude) => {
 			expect(print(`@media ${prelude}{}`)).toBe(prelude)
 		})
 
