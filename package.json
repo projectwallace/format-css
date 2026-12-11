@@ -46,7 +46,7 @@
 		"precommit": "pnpm test --run && pnpm check && pnpm lint && pnpm knip"
 	},
 	"dependencies": {
-		"@projectwallace/css-parser": "https://pkg.pr.new/@projectwallace/css-parser@226b467"
+		"@projectwallace/css-parser": "https://pkg.pr.new/@projectwallace/css-parser@b81cbca"
 	},
 	"devDependencies": {
 		"@projectwallace/preset-oxlint": "^0.0.13",

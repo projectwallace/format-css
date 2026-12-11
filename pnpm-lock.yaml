@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@projectwallace/css-parser':
-        specifier: https://pkg.pr.new/@projectwallace/css-parser@226b467
-        version: https://pkg.pr.new/@projectwallace/css-parser@226b467
+        specifier: https://pkg.pr.new/@projectwallace/css-parser@b81cbca
+        version: https://pkg.pr.new/@projectwallace/css-parser@b81cbca
     devDependencies:
       '@projectwallace/preset-oxlint':
         specifier: ^0.0.13
@@ -579,8 +579,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@projectwallace/css-parser@https://pkg.pr.new/@projectwallace/css-parser@226b467':
-    resolution: {integrity: sha512-UNGK54A8j9io+WNrhC0QLfnts05nIo2HORIIt3SJZkifevlw/4u0WWSythCHFtzA50Pbd9k6+91LGpO0mIYYiQ==, tarball: https://pkg.pr.new/@projectwallace/css-parser@226b467}
+  '@projectwallace/css-parser@https://pkg.pr.new/@projectwallace/css-parser@b81cbca':
+    resolution: {integrity: sha512-1CHtQFu40kcAGk0guztyJE5M5H/1onSjaHf92Dg7ZQpzm3KEnR5YVNZqdHNxorFCF7tUWMDR0NUVegkyIqIAXQ==, tarball: https://pkg.pr.new/@projectwallace/css-parser@b81cbca}
     version: 0.20.1
     engines: {pnpm: '>=11.0.0'}
 
@@ -1794,7 +1794,7 @@ snapshots:
   '@oxlint/binding-win32-x64-msvc@1.95.0':
     optional: true
 
-  '@projectwallace/css-parser@https://pkg.pr.new/@projectwallace/css-parser@226b467': {}
+  '@projectwallace/css-parser@https://pkg.pr.new/@projectwallace/css-parser@b81cbca': {}
 
   '@projectwallace/preset-oxlint@0.0.13(oxlint@1.95.0)':
     dependencies:
