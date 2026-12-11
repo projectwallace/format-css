@@ -169,6 +169,13 @@ test('formats nested rules with a selector starting with &', () => {
 	expect(actual).toEqual(expected)
 })
 
+test('keeps the braces of rules without a selector', () => {
+	expect(format('{}')).toEqual(' {}')
+	expect(format('{ color: red }')).toEqual(' {\n\tcolor: red;\n}')
+	expect(format('a { {} }')).toEqual('a {\n\t {}\n}')
+	expect(format('{ color: red }', { minify: true })).toEqual('{color:red}')
+})
+
 test('formats unknown stuff in curly braces', () => {
 	const actual = format(`
 		selector {
