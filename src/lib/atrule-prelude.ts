@@ -51,6 +51,10 @@ function print_feature_range(node: FeatureRange, optional_space: string): string
 
 /** Prints `(min-width: 768px)` or the boolean form `(hover)` */
 function print_media_feature(node: MediaFeature, optional_space: string): string {
+	// A nested condition like `((a) and (b))` is parsed as one feature named `(a`
+	if (node.property.includes('(')) {
+		return node.text
+	}
 	const property = print_identifier(node.property)
 	if (node.value === null) {
 		return print_parenthesized(node, property)

@@ -111,6 +111,18 @@ describe('print_atrule_prelude', () => {
 			expect(print(`@media ${prelude}{}`)).toBe(prelude)
 		})
 
+		test.each([
+			['((min-width:100px) and (max-width:200px))', '((min-width:100px) and (max-width:200px))'],
+			['not ((a:1) or (b:2))', 'not ((a:1) or (b:2))'],
+			['(a:1) and ((b:2) or (c:3))', '(a: 1) and ((b:2) or (c:3))'],
+		])(
+			'keeps nested condition in %s as-is: the parser reads it as one feature',
+			(prelude, expected) => {
+				expect(print(`@media ${prelude}{}`)).toBe(expected)
+				expect(print(`@container ${prelude}{}`)).toBe(expected)
+			},
+		)
+
 		test('drops comments', () => {
 			expect(print('@media all /*0*/ (/*1*/foo/*2*/:/*3*/1/*4*/) {}')).toBe('all (foo: 1)')
 		})
