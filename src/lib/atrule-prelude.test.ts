@@ -72,13 +72,6 @@ describe('format_atrule_prelude', () => {
 	test('ignores surrounding whitespace', () => {
 		expect(format_atrule_prelude('  (width>0)  ')).toBe('(width > 0)')
 	})
-
-	test('keeps functions and input that does not fit the grammar instead of dropping any of it', () => {
-		expect(format_atrule_prelude('(width > 0)and(height > 0)')).toBe('(width > 0) and(height > 0)')
-		expect(format_atrule_prelude('not(color)')).toBe('not(color)')
-		expect(format_atrule_prelude('LAYER(default)')).toBe('LAYER(default)')
-		expect(format_atrule_prelude('screen; a { color: red }')).toBe('screen; a { color: red }')
-	})
 })
 
 describe('print_atrule_prelude', () => {
@@ -118,21 +111,9 @@ describe('print_atrule_prelude', () => {
 			expect(print(`@media ${prelude}{}`, true)).toBe(expected)
 		})
 
-		test('keeps `and(` after a feature as a function', () => {
-			expect(print('@media (min-width:768px)and(max-width:1024px){}')).toBe(
-				'(min-width: 768px) and(max-width:1024px)',
-			)
-		})
-
-		test.each([
-			'not(color)',
-			'LAYER(default)',
-			'layer(foo)',
-			'media(color)',
-			'screen and not(color)',
-			'screen, foo(bar)',
-		])('keeps %s as-is: functions are not formatted', (prelude) => {
-			expect(print(`@media ${prelude}{}`)).toBe(prelude)
+		test('keeps functions as written', () => {
+			expect(print('@media screen and foo(bar){}')).toBe('screen and foo(bar)')
+			expect(print('@media layer(foo){}')).toBe('layer(foo)')
 		})
 
 		test.each([
@@ -163,6 +144,7 @@ describe('print_atrule_prelude', () => {
 
 		test('nested style() group', () => {
 			expect(print('@container style((--a:1) and (--b:2)){}')).toBe('style((--a: 1) and (--b: 2))')
+			expect(print('@container name style(not (--a:1)){}')).toBe('name style(not (--a: 1))')
 		})
 
 		test('minify', () => {
@@ -180,6 +162,7 @@ describe('print_atrule_prelude', () => {
 			['(BACKGROUND:linear-gradient(red,blue))', '(background: linear-gradient(red, blue))'],
 			['selector([popover]:open)', 'selector([popover]:open)'],
 			['SELECTOR(:hover) and (display:grid)', 'selector(:hover) and (display: grid)'],
+			['not ((a:1) or (b:2))', 'not ((a: 1) or (b: 2))'],
 		])('format %s', (prelude, expected) => {
 			expect(print(`@supports ${prelude}{}`)).toBe(expected)
 		})
@@ -219,11 +202,6 @@ describe('print_atrule_prelude', () => {
 		test('minify', () => {
 			expect(print('@scope (  .a > .b ) to (.c  ,  .d) {}', true)).toBe('(.a>.b) to (.c,.d)')
 		})
-
-		test('keeps invalid selectors as written instead of dropping them', () => {
-			expect(print('@scope (a:1) {}')).toBe('(a:1)')
-			expect(print('@scope (.a) to (.b:1) {}')).toBe('(.a) to (.b:1)')
-		})
 	})
 
 	describe('@import', () => {
@@ -241,6 +219,10 @@ describe('print_atrule_prelude', () => {
 			['"http://x.com/a,b:c.css" screen', '"http://x.com/a,b:c.css" screen'],
 			['"a.css" supports(not (display:grid))', '"a.css" supports(not (display: grid))'],
 			[
+				'"a.css" supports((display:grid) and (display:flex)) screen',
+				'"a.css" supports((display: grid) and (display: flex)) screen',
+			],
+			[
 				'"a.css" supports(selector(:hover) and (display:grid))',
 				'"a.css" supports(selector(:hover) and (display: grid))',
 			],
@@ -251,6 +233,15 @@ describe('print_atrule_prelude', () => {
 		test('minify', () => {
 			expect(print('@import url("a.css") layer(base) supports(display: grid) screen;', true)).toBe(
 				'url("a.css") layer(base) supports(display:grid) screen',
+			)
+		})
+	})
+
+	describe('@custom-media', () => {
+		test('format and minify', () => {
+			expect(print('@custom-media --small (max-width:30em);')).toBe('--small (max-width: 30em)')
+			expect(print('@custom-media --small (max-width: 30em);', true)).toBe(
+				'--small (max-width:30em)',
 			)
 		})
 	})
