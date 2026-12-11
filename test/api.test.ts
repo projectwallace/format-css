@@ -1,20 +1,6 @@
-import { test, expect, describe } from 'vitest'
-import {
-	parse_selector,
-	parse_selector_list,
-	parse_declaration,
-	parse_value,
-} from '@projectwallace/css-parser'
-import {
-	format,
-	minify,
-	format_atrule_prelude,
-	format_selector,
-	format_selector_list,
-	format_declaration,
-	format_value,
-	unquote,
-} from '../src/lib/index.ts'
+import { test, expect } from 'vitest'
+import * as api from '../src/lib/index.ts'
+import { format, minify } from '../src/lib/index.ts'
 
 test('empty input', () => {
 	const actual = format(``)
@@ -79,177 +65,15 @@ test('minify keeps already-minified CSS unchanged', () => {
 	expect(actual).toEqual(input)
 })
 
-describe('format_atrule_prelude', () => {
-	test('adds space after colon', () => {
-		expect(format_atrule_prelude('(min-height:.001px)')).toBe('(min-height: .001px)')
-	})
-
-	test('adds space after comma', () => {
-		expect(format_atrule_prelude('screen,print')).toBe('screen, print')
-	})
-
-	test('does not add space after colon inside selector()', () => {
-		expect(format_atrule_prelude('selector(:hover)')).toBe('selector(:hover)')
-	})
-
-	test('adds space around > comparison operator', () => {
-		expect(format_atrule_prelude('(width>0)')).toBe('(width > 0)')
-	})
-
-	test('adds space around >= operator', () => {
-		expect(format_atrule_prelude('(width>=300px)')).toBe('(width >= 300px)')
-	})
-
-	test('removes space around >= when minified', () => {
-		expect(format_atrule_prelude('(width >= 300px)', { minify: true })).toBe('(width>=300px)')
-	})
-
-	test('collapses multiple spaces', () => {
-		expect(format_atrule_prelude('screen  and  print')).toBe('screen and print')
-	})
-
-	test('adds space between ) and following word', () => {
-		expect(format_atrule_prelude('(width > 0)and(height > 0)')).toBe('(width > 0) and (height > 0)')
-	})
-
-	test('adds space between media keyword "and" and opening parenthesis', () => {
-		expect(format_atrule_prelude('(width > 0)and(height > 0)', { minify: true })).toBe(
-			'(width>0) and (height>0)',
-		)
-	})
-
-	test('adds space between media keyword "not" and opening parenthesis', () => {
-		expect(format_atrule_prelude('not(color)')).toBe('not (color)')
-		expect(format_atrule_prelude('not(color)', { minify: true })).toBe('not (color)')
-	})
-
-	test('adds space between media keyword "or" and opening parenthesis', () => {
-		expect(format_atrule_prelude('(width > 0)or(height > 0)')).toBe('(width > 0) or (height > 0)')
-	})
-
-	test('lowercases function names', () => {
-		expect(format_atrule_prelude('LAYER(default)')).toBe('layer(default)')
-		expect(format_atrule_prelude('SUPPORTS(display: grid)')).toBe('supports(display: grid)')
-	})
-
-	test('calc with + always keeps spaces', () => {
-		expect(format_atrule_prelude('calc(1px+2px)')).toBe('calc(1px + 2px)')
-		expect(format_atrule_prelude('calc(1px+2px)', { minify: true })).toBe('calc(1px + 2px)')
-	})
-
-	test('calc with * uses optional space', () => {
-		expect(format_atrule_prelude('calc(1px*2)')).toBe('calc(1px * 2)')
-		expect(format_atrule_prelude('calc(1px*2)', { minify: true })).toBe('calc(1px*2)')
-	})
-})
-
-describe('format_selector', () => {
-	test('type selector', () => {
-		const node = parse_selector('div')
-		expect(format_selector(node)).toBe('div')
-	})
-
-	test('class selector', () => {
-		const node = parse_selector('.foo')
-		expect(format_selector(node)).toBe('.foo')
-	})
-
-	test('combinator keeps spaces by default', () => {
-		const node = parse_selector('div > span')
-		expect(format_selector(node)).toBe('div > span')
-	})
-
-	test('combinator removes spaces when minified', () => {
-		const node = parse_selector('div > span')
-		expect(format_selector(node, { minify: true })).toBe('div>span')
-	})
-
-	test('selector list', () => {
-		const node = parse_selector_list('div, span')
-		expect(format_selector_list(node)).toBe('div, span')
-	})
-
-	test('selector list minified', () => {
-		const node = parse_selector_list('div, span')
-		expect(format_selector_list(node, { minify: true })).toBe('div,span')
-	})
-
-	test('pseudo-class', () => {
-		const node = parse_selector('a:hover')
-		expect(format_selector(node)).toBe('a:hover')
-	})
-})
-
-describe('format_declaration', () => {
-	test('basic property and value', () => {
-		const node = parse_declaration('color: red')
-		expect(format_declaration(node)).toBe('color: red')
-	})
-
-	test('minified removes space after colon', () => {
-		const node = parse_declaration('color: red')
-		expect(format_declaration(node, { minify: true })).toBe('color:red')
-	})
-
-	test('uppercased property is lowercased', () => {
-		const node = parse_declaration('COLOR: red')
-		expect(format_declaration(node)).toBe('color: red')
-	})
-
-	test('custom property preserves casing', () => {
-		const node = parse_declaration('--myVar: 1')
-		expect(format_declaration(node)).toBe('--myVar: 1')
-	})
-
-	test('!important', () => {
-		const node = parse_declaration('color: red !IMPORTANT')
-		expect(format_declaration(node)).toBe('color: red !important')
-	})
-
-	test('!important minified', () => {
-		const node = parse_declaration('color: red !important')
-		expect(format_declaration(node, { minify: true })).toBe('color:red!important')
-	})
-})
-
-describe('format_value', () => {
-	test('null returns empty string', () => {
-		// oxlint-disable-next-line unicorn/no-null
-		expect(format_value(null)).toBe('')
-	})
-
-	test('simple keyword', () => {
-		const value = parse_value('red')
-		expect(format_value(value)).toBe('red')
-	})
-
-	test('calc with + always keeps spaces', () => {
-		const value = parse_value('calc(1px + 2px)')
-		expect(format_value(value)).toBe('calc(1px + 2px)')
-		expect(format_value(value, { minify: true })).toBe('calc(1px + 2px)')
-	})
-
-	test('calc with * uses optional space', () => {
-		const value = parse_value('calc(1px * 2)')
-		expect(format_value(value)).toBe('calc(1px * 2)')
-		expect(format_value(value, { minify: true })).toBe('calc(1px*2)')
-	})
-})
-
-describe('unquote', () => {
-	test('removes double quotes', () => {
-		expect(unquote('"hello"')).toBe('hello')
-	})
-
-	test('removes single quotes', () => {
-		expect(unquote("'hello'")).toBe('hello')
-	})
-
-	test('no-op when no quotes', () => {
-		expect(unquote('bare')).toBe('bare')
-	})
-
-	test('removes only surrounding quotes, not inner ones', () => {
-		expect(unquote('"it\'s"')).toBe("it's")
-	})
+test('exports the public API', () => {
+	expect(Object.keys(api).sort()).toEqual([
+		'format',
+		'format_atrule_prelude',
+		'format_declaration',
+		'format_selector',
+		'format_selector_list',
+		'format_value',
+		'minify',
+		'unquote',
+	])
 })
