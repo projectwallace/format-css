@@ -24,6 +24,8 @@ import {
 import { SPACE, EMPTY_STRING, print_identifier, print_string, type FormatOptions } from './utils.ts'
 import { print_list } from './value.ts'
 
+const WHITESPACE_ONLY_RE = /^\s+$/
+
 /** Prints the An+B microsyntax used by `:nth-child()` and friends, e.g. `2n+1`. */
 function print_an_plus_b(node: NthSelector, optional_space = SPACE): string {
 	const a = node.nth_a
@@ -60,7 +62,7 @@ function print_combinator(node: Combinator, optional_space: string, is_first: bo
 	const text = node.text
 	// A lone whitespace combinator (descendant combinator) always prints as one
 	// space, even when minifying: dropping it would merge two selectors into one.
-	if (/^\s+$/.test(text)) {
+	if (WHITESPACE_ONLY_RE.test(text)) {
 		return SPACE
 	}
 	// Skip leading space if this is the first node in the selector
