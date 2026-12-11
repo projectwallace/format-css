@@ -3,8 +3,6 @@ import {
 	tokenize,
 	TOKEN_COMMA,
 	TOKEN_EOF,
-	TOKEN_FUNCTION,
-	TOKEN_RIGHT_PAREN,
 	TOKEN_WHITESPACE,
 	str_equals,
 	str_starts_with,
@@ -132,6 +130,10 @@ function print_prelude_component(node: CSSNode, optional_space: string, minify: 
 		const selectors = node.has_children ? format_selector_list(node.first_child, { minify }) : ''
 		return '(' + selectors + ')'
 	}
+	if (is_selector_list(node)) {
+		// @page's selectors, e.g. `:first, :left`
+		return format_selector_list(node, { minify })
+	}
 	if (is_function(node)) {
 		return print_prelude_function(node, minify)
 	}
@@ -163,17 +165,12 @@ function print_prelude_children(
 export function print_opaque_prelude(text: string, minify: boolean): string {
 	const parts: string[] = []
 	let pending_space = false
-	let in_url = false
 	tokenize(text, (type, start, end) => {
 		if (type === TOKEN_EOF) {
 			return
 		}
 		const raw = text.slice(start, end)
-		if (in_url) {
-			// An unquoted url() is tokenized piece by piece: copy it verbatim up to the closing paren
-			parts.push(raw)
-			in_url = type !== TOKEN_RIGHT_PAREN
-		} else if (type === TOKEN_WHITESPACE) {
+		if (type === TOKEN_WHITESPACE) {
 			pending_space = parts.length > 0 && !(minify && parts.at(-1) === ',')
 		} else if (type === TOKEN_COMMA) {
 			parts.push(',')
@@ -184,7 +181,6 @@ export function print_opaque_prelude(text: string, minify: boolean): string {
 			}
 			pending_space = false
 			parts.push(raw)
-			in_url = type === TOKEN_FUNCTION && str_equals('url(', raw)
 		}
 	})
 	return parts.join(EMPTY_STRING)
