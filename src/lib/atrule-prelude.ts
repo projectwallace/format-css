@@ -1,5 +1,5 @@
 import {
-	parse,
+	parse_atrule_prelude,
 	tokenize,
 	TOKEN_COMMA,
 	TOKEN_EOF,
@@ -8,7 +8,6 @@ import {
 	TOKEN_WHITESPACE,
 	str_equals,
 	str_starts_with,
-	is_atrule,
 	is_function,
 	is_url,
 	is_raw,
@@ -24,11 +23,9 @@ import {
 	type Atrule,
 	type AtrulePrelude,
 	type CSSNode,
-	type ContainerQuery,
 	type FeatureRange,
 	type Function,
 	type MediaFeature,
-	type MediaQuery,
 	type Raw,
 	type SupportsQuery,
 } from '@projectwallace/css-parser'
@@ -133,12 +130,12 @@ function print_prelude_component(node: CSSNode, optional_space: string, minify: 
 
 /** Joins prelude components: a comma for same-type siblings, otherwise a space */
 function print_prelude_children(
-	node: AtrulePrelude | MediaQuery | ContainerQuery | Function | SupportsQuery,
+	nodes: Iterable<CSSNode>,
 	optional_space: string,
 	minify: boolean,
 ): string {
 	const parts: string[] = []
-	for (const child of node) {
+	for (const child of nodes) {
 		parts.push(print_prelude_component(child, optional_space, minify))
 		if (child.has_next) {
 			// adjacent functions (`layer(a) supports(b)` in @import) are not a comma-separated list
@@ -181,19 +178,19 @@ function print_opaque_prelude(text: string, minify: boolean): string {
 }
 
 /**
- * False if the parser did not consume a whole prelude, which printing would then silently drop.
+ * False if the parser did not consume the whole `start`-`end` range, which printing would then silently drop.
  * It stops early at `(a)and(b)`, skips what precedes the first node, and splits `not(a)` into broken queries.
  */
-function is_fully_parsed(node: AtrulePrelude | MediaQuery): boolean {
-	let start: number | undefined
-	let end = node.start
+function is_fully_parsed(nodes: Iterable<CSSNode>, start: number, end: number): boolean {
+	let first_start: number | undefined
+	let last_end = start
 	let is_complete = true
-	node.for_each((child) => {
-		start ??= child.start
-		end = child.end
-		is_complete &&= !is_media_query(child) || is_fully_parsed(child)
-	})
-	return is_complete && start === node.start && end >= node.end
+	for (const child of nodes) {
+		first_start ??= child.start
+		last_end = child.end
+		is_complete &&= !is_media_query(child) || is_fully_parsed(child, child.start, child.end)
+	}
+	return is_complete && first_start === start && last_end >= end
 }
 
 /**
@@ -206,7 +203,11 @@ export function print_atrule_prelude(node: Atrule, minify: boolean): string {
 	if (prelude === null) {
 		return EMPTY_STRING
 	}
-	if (is_raw(prelude) || !prelude.has_children || !is_fully_parsed(prelude)) {
+	if (
+		is_raw(prelude) ||
+		!prelude.has_children ||
+		!is_fully_parsed(prelude, prelude.start, prelude.end)
+	) {
 		return print_opaque_prelude(prelude.text, minify)
 	}
 	return print_prelude_children(prelude, minify ? EMPTY_STRING : SPACE, minify)
@@ -220,11 +221,12 @@ export function format_atrule_prelude(
 	prelude: string,
 	{ minify = false, name = 'media' }: Pick<FormatOptions, 'minify'> & { name?: string } = {},
 ): string {
-	const source = '@' + name + ' ' + prelude + '{}'
-	const atrule = parse(source).first_child
-	// A `{`, `}` or `;` in the prelude ends the wrapper at-rule early, an unclosed `(` or `"` swallows its block
-	if (atrule !== null && is_atrule(atrule) && atrule.has_block && atrule.end === source.length) {
-		return print_atrule_prelude(atrule, minify)
+	// Trimmed, because the parser includes trailing whitespace in the range of the last node
+	const text = prelude.trim()
+	const nodes = parse_atrule_prelude(name, text)
+	// No nodes: an empty prelude, or one the parser leaves `Raw`
+	if (nodes.length === 0 || !is_fully_parsed(nodes, 0, text.length)) {
+		return print_opaque_prelude(text, minify)
 	}
-	return print_opaque_prelude(prelude, minify)
+	return print_prelude_children(nodes, minify ? EMPTY_STRING : SPACE, minify)
 }

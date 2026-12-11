@@ -51,6 +51,10 @@ describe('format_atrule_prelude', () => {
 		expect(format_atrule_prelude('')).toBe('')
 	})
 
+	test('ignores surrounding whitespace', () => {
+		expect(format_atrule_prelude('  (width>0)  ')).toBe('(width > 0)')
+	})
+
 	test('keeps input that does not fit the grammar instead of dropping any of it', () => {
 		expect(format_atrule_prelude('(width > 0)and(height > 0)')).toBe('(width > 0)and(height > 0)')
 		expect(format_atrule_prelude('not(color)')).toBe('not(color)')
