@@ -397,3 +397,12 @@ test('formats multi-value unicode range', () => {
 }`
 	expect(actual).toBe(expected)
 })
+
+test('keeps the explicit + sign of a dimension', () => {
+	const actual = format(`a { width: calc(1px +2px); margin: +2px; }`)
+	const expected = `a {
+	width: calc(1px +2px);
+	margin: +2px;
+}`
+	expect(actual).toEqual(expected)
+})

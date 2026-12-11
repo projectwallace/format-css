@@ -125,7 +125,8 @@ export function print_list(
 				parts.push(fn, '(', print_list(node, optional_space, depth, minify, tab_size), ')')
 			}
 		} else if (is_dimension(node)) {
-			parts.push(node.value, node.unit?.toLowerCase())
+			// `value` is numeric, so an explicit `+` sign has to be kept from the source
+			parts.push(node.text.startsWith('+') ? '+' : undefined, node.value, node.unit?.toLowerCase())
 		} else if (is_string(node)) {
 			parts.push(print_string(node.text))
 		} else if (is_operator(node)) {
