@@ -47,6 +47,17 @@ describe('format_atrule_prelude', () => {
 		expect(format_atrule_prelude('a,b', { name: 'layer', minify: true })).toBe('a,b')
 	})
 
+	test('normalizes whitespace and commas in a prelude the parser leaves raw', () => {
+		expect(format_atrule_prelude(':first ,  :left', { name: 'page' })).toBe(':first, :left')
+		expect(format_atrule_prelude(':first ,  :left', { name: 'page', minify: true })).toBe(
+			':first,:left',
+		)
+		expect(format_atrule_prelude('foo   bar ,baz', { name: 'unknown' })).toBe('foo bar, baz')
+		expect(
+			format_atrule_prelude('url(http://x.com/a,b)  ,  domain( "a,b.com" )', { name: 'document' }),
+		).toBe('url(http://x.com/a,b), domain( "a,b.com" )')
+	})
+
 	test('returns an empty string for an empty prelude', () => {
 		expect(format_atrule_prelude('')).toBe('')
 	})

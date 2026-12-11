@@ -102,6 +102,9 @@ export function print_prelude_function(node: Function, minify: boolean): string 
 
 /** Prints one prelude child; unmodelled nodes fall back to their text */
 function print_prelude_component(node: CSSNode, optional_space: string, minify: boolean): string {
+	if (is_raw(node)) {
+		return print_opaque_prelude(node.text, minify)
+	}
 	if (is_media_query(node) || is_container_query(node)) {
 		return print_prelude_children(node, optional_space, minify)
 	}
@@ -224,8 +227,8 @@ export function format_atrule_prelude(
 	// Trimmed, because the parser includes trailing whitespace in the range of the last node
 	const text = prelude.trim()
 	const nodes = parse_atrule_prelude(name, text)
-	// No nodes: an empty prelude, or one the parser leaves `Raw`
-	if (nodes.length === 0 || !is_fully_parsed(nodes, 0, text.length)) {
+	// An empty prelude has no nodes
+	if (!is_fully_parsed(nodes, 0, text.length)) {
 		return print_opaque_prelude(text, minify)
 	}
 	return print_prelude_children(nodes, minify ? EMPTY_STRING : SPACE, minify)
