@@ -83,10 +83,13 @@ describe('format_selector', () => {
 			expect(format_selector(node)).toBe('p::first-line')
 		})
 
-		test.each(['before', 'after'])('legacy single-colon :%s is printed with two colons', (name) => {
-			const node = parse_selector(`a:${name}`)
-			expect(format_selector(node)).toBe(`a::${name}`)
-		})
+		test.each(['before', 'after', 'first-line', 'first-letter'])(
+			'legacy single-colon :%s is printed with two colons',
+			(name) => {
+				const node = parse_selector(`a:${name}`)
+				expect(format_selector(node)).toBe(`a::${name}`)
+			},
+		)
 
 		test('keeps the casing of a ::highlight() custom-ident argument', () => {
 			const node = parse_selector('::HIGHLIGHT(Foo)')
