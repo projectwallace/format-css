@@ -1,4 +1,5 @@
 import {
+	parse,
 	tokenize,
 	TOKEN_COMMA,
 	TOKEN_EOF,
@@ -6,8 +7,8 @@ import {
 	TOKEN_RIGHT_PAREN,
 	TOKEN_WHITESPACE,
 	str_equals,
-	str_index_of,
 	str_starts_with,
+	is_atrule,
 	is_function,
 	is_url,
 	is_raw,
@@ -34,46 +35,6 @@ import {
 import { SPACE, EMPTY_STRING, print_identifier, print_url, type FormatOptions } from './utils.ts'
 import { print_list, format_declaration } from './value.ts'
 import { format_selector_list } from './selector.ts'
-
-const ATRULE_COLON_COMMA_RE = /\s*([:,])/g
-const ATRULE_PAREN_TEXT_RE = /\)([a-zA-Z])/g
-const ATRULE_KEYWORD_PAREN_RE = /\b(and|or|not|only)\(/gi
-const ATRULE_ARROW_COMPARE_RE = /\s*(=>|>=|<=)\s*/g
-const ATRULE_COMPARE_RE = /([^<>=\s])([<>])([^<>=\s])/g
-const ATRULE_COMPARE_SPACED_RE = /([^<>=\s])\s+([<>])\s+([^<>=\s])/g
-const ATRULE_WHITESPACE_RE = /\s+/g
-const ATRULE_COLON_COMMA_SPACE_RE = /([:,]) /g
-const ATRULE_CALC_RE = /calc\(\s*([^()+\-*/]+)\s*([*/+-])\s*([^()+\-*/]+)\s*\)/g
-const ATRULE_FN_NAME_RE = /selector|url|supports|layer\(/gi
-
-/**
- * Pretty-printing atrule preludes takes an insane amount of rules,
- * so we're opting for a couple of 'good-enough' string replacements
- * here to force some nice formatting.
- * Should be OK perf-wise, since the amount of atrules in most
- * stylesheets are limited, so this won't be called too often.
- */
-export function format_atrule_prelude(
-	prelude: string,
-	{ minify = false }: Pick<FormatOptions, 'minify'> = {},
-): string {
-	const optional_space = minify ? EMPTY_STRING : SPACE
-	return prelude
-		.replaceAll(ATRULE_COLON_COMMA_RE, str_index_of('selector(', prelude) === -1 ? '$1 ' : '$1') // force whitespace after colon or comma, except inside `selector()`
-		.replaceAll(ATRULE_PAREN_TEXT_RE, ') $1') // force whitespace between closing parenthesis and following text (usually and|or)
-		.replaceAll(ATRULE_KEYWORD_PAREN_RE, '$1 (') // force whitespace between media/supports keywords and opening parenthesis
-		.replaceAll(ATRULE_ARROW_COMPARE_RE, `${optional_space}$1${optional_space}`) // add optional spacing around =>, >= and <=
-		.replaceAll(ATRULE_COMPARE_RE, `$1${optional_space}$2${optional_space}$3`) // add spacing around < or > except when it's part of <=, >=, =>
-		.replaceAll(ATRULE_COMPARE_SPACED_RE, `$1${optional_space}$2${optional_space}$3`) // handle spaces around < or > when they already have surrounding whitespace
-		.replaceAll(ATRULE_WHITESPACE_RE, SPACE) // collapse multiple whitespaces into one
-		.replaceAll(ATRULE_COLON_COMMA_SPACE_RE, minify ? '$1' : '$1 ') // in minify mode, remove optional spaces after : and ,
-		.replaceAll(ATRULE_CALC_RE, (_, left, operator, right) => {
-			// force required or optional whitespace around * and / in calc()
-			const space = operator === '+' || operator === '-' ? SPACE : optional_space
-			return `calc(${left.trim()}${space}${operator}${space}${right.trim()})`
-		})
-		.replaceAll(ATRULE_FN_NAME_RE, (match) => match.toLowerCase()) // lowercase function names
-}
 
 /** Wraps in parentheses only if the source did: features inside `if(media(...))` have none */
 function print_parenthesized(node: FeatureRange | MediaFeature, inner: string): string {
@@ -215,13 +176,20 @@ function print_opaque_prelude(text: string, minify: boolean): string {
 	return parts.join(EMPTY_STRING)
 }
 
-/** False if the parser stopped before the end of the prelude, e.g. `(a)and(b)` in @media */
-function is_fully_parsed(prelude: AtrulePrelude): boolean {
-	let end = prelude.start
-	prelude.for_each((child) => {
+/**
+ * False if the parser did not consume a whole prelude, which printing would then silently drop.
+ * It stops early at `(a)and(b)`, skips what precedes the first node, and splits `not(a)` into broken queries.
+ */
+function is_fully_parsed(node: AtrulePrelude | MediaQuery): boolean {
+	let start: number | undefined
+	let end = node.start
+	let is_complete = true
+	node.for_each((child) => {
+		start ??= child.start
 		end = child.end
+		is_complete &&= !is_media_query(child) || is_fully_parsed(child)
 	})
-	return end >= prelude.end
+	return is_complete && start === node.start && end >= node.end
 }
 
 /**
@@ -238,4 +206,21 @@ export function print_atrule_prelude(node: Atrule, minify: boolean): string {
 		return print_opaque_prelude(prelude.text, minify)
 	}
 	return print_prelude_children(prelude, minify ? EMPTY_STRING : SPACE, minify)
+}
+
+/**
+ * Formats a prelude string by parsing it as the prelude of an at-rule called `name`
+ * (default `media`) and printing the result.
+ */
+export function format_atrule_prelude(
+	prelude: string,
+	{ minify = false, name = 'media' }: Pick<FormatOptions, 'minify'> & { name?: string } = {},
+): string {
+	const source = '@' + name + ' ' + prelude + '{}'
+	const atrule = parse(source).first_child
+	// A `{`, `}` or `;` in the prelude ends the wrapper at-rule early, an unclosed `(` or `"` swallows its block
+	if (atrule !== null && is_atrule(atrule) && atrule.has_block && atrule.end === source.length) {
+		return print_atrule_prelude(atrule, minify)
+	}
+	return print_opaque_prelude(prelude, minify)
 }

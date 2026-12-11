@@ -3,66 +3,59 @@ import { parse, type Atrule } from '@projectwallace/css-parser'
 import { format_atrule_prelude, print_atrule_prelude } from './atrule-prelude.ts'
 
 describe('format_atrule_prelude', () => {
-	test('adds space after colon', () => {
-		expect(format_atrule_prelude('(min-height:.001px)')).toBe('(min-height: .001px)')
-	})
-
-	test('adds space after comma', () => {
+	test('formats as an @media prelude by default', () => {
+		expect(format_atrule_prelude('(min-height:.001px)')).toBe('(min-height: 0.001px)')
 		expect(format_atrule_prelude('screen,print')).toBe('screen, print')
-	})
-
-	test('does not add space after colon inside selector()', () => {
-		expect(format_atrule_prelude('selector(:hover)')).toBe('selector(:hover)')
-	})
-
-	test('adds space around > comparison operator', () => {
-		expect(format_atrule_prelude('(width>0)')).toBe('(width > 0)')
-	})
-
-	test('adds space around >= operator', () => {
-		expect(format_atrule_prelude('(width>=300px)')).toBe('(width >= 300px)')
-	})
-
-	test('removes space around >= when minified', () => {
-		expect(format_atrule_prelude('(width >= 300px)', { minify: true })).toBe('(width>=300px)')
-	})
-
-	test('collapses multiple spaces', () => {
 		expect(format_atrule_prelude('screen  and  print')).toBe('screen and print')
 	})
 
-	test('adds space between ) and following word', () => {
-		expect(format_atrule_prelude('(width > 0)and(height > 0)')).toBe('(width > 0) and (height > 0)')
+	test('adds space around comparison operators', () => {
+		expect(format_atrule_prelude('(width>0)')).toBe('(width > 0)')
+		expect(format_atrule_prelude('(width>=300px)')).toBe('(width >= 300px)')
 	})
 
-	test('adds space between media keyword "and" and opening parenthesis', () => {
-		expect(format_atrule_prelude('(width > 0)and(height > 0)', { minify: true })).toBe(
+	test('removes optional whitespace when minified', () => {
+		expect(format_atrule_prelude('(width >= 300px)', { minify: true })).toBe('(width>=300px)')
+		expect(format_atrule_prelude('(width > 0) and (height > 0)', { minify: true })).toBe(
 			'(width>0) and (height>0)',
 		)
 	})
 
-	test('adds space between media keyword "not" and opening parenthesis', () => {
-		expect(format_atrule_prelude('not(color)')).toBe('not (color)')
-		expect(format_atrule_prelude('not(color)', { minify: true })).toBe('not (color)')
+	test('adds space between ) and a following keyword', () => {
+		expect(format_atrule_prelude('(width > 0)and (height > 0)')).toBe(
+			'(width > 0) and (height > 0)',
+		)
+		expect(format_atrule_prelude('(width > 0)or (height > 0)')).toBe('(width > 0) or (height > 0)')
 	})
 
-	test('adds space between media keyword "or" and opening parenthesis', () => {
-		expect(format_atrule_prelude('(width > 0)or(height > 0)')).toBe('(width > 0) or (height > 0)')
+	test('calc() in a feature value', () => {
+		expect(format_atrule_prelude('(min-width:calc(1px + 2px))')).toBe(
+			'(min-width: calc(1px + 2px))',
+		)
+		expect(format_atrule_prelude('(min-width:calc(1px*2))')).toBe('(min-width: calc(1px * 2))')
+		expect(format_atrule_prelude('(min-width:calc(1px*2))', { minify: true })).toBe(
+			'(min-width:calc(1px*2))',
+		)
 	})
 
-	test('lowercases function names', () => {
-		expect(format_atrule_prelude('LAYER(default)')).toBe('layer(default)')
-		expect(format_atrule_prelude('SUPPORTS(display: grid)')).toBe('supports(display: grid)')
+	test('uses the grammar of the at-rule given as `name`', () => {
+		expect(format_atrule_prelude('selector(:hover)', { name: 'supports' })).toBe('selector(:hover)')
+		expect(
+			format_atrule_prelude('url(a.css) LAYER(a.b) SUPPORTS(display:grid)', { name: 'import' }),
+		).toBe('url(a.css) layer(a.b) supports(display: grid)')
+		expect(format_atrule_prelude('(.a)to (.b)', { name: 'scope' })).toBe('(.a) to (.b)')
+		expect(format_atrule_prelude('a,b', { name: 'layer', minify: true })).toBe('a,b')
 	})
 
-	test('calc with + always keeps spaces', () => {
-		expect(format_atrule_prelude('calc(1px+2px)')).toBe('calc(1px + 2px)')
-		expect(format_atrule_prelude('calc(1px+2px)', { minify: true })).toBe('calc(1px + 2px)')
+	test('returns an empty string for an empty prelude', () => {
+		expect(format_atrule_prelude('')).toBe('')
 	})
 
-	test('calc with * uses optional space', () => {
-		expect(format_atrule_prelude('calc(1px*2)')).toBe('calc(1px * 2)')
-		expect(format_atrule_prelude('calc(1px*2)', { minify: true })).toBe('calc(1px*2)')
+	test('keeps input that does not fit the grammar instead of dropping any of it', () => {
+		expect(format_atrule_prelude('(width > 0)and(height > 0)')).toBe('(width > 0)and(height > 0)')
+		expect(format_atrule_prelude('not(color)')).toBe('not(color)')
+		expect(format_atrule_prelude('LAYER(default)')).toBe('LAYER(default)')
+		expect(format_atrule_prelude('screen; a { color: red }')).toBe('screen; a { color: red }')
 	})
 })
 
@@ -106,6 +99,16 @@ describe('print_atrule_prelude', () => {
 			expect(print('@media (min-width:768px)and(max-width:1024px){}')).toBe(
 				'(min-width:768px)and(max-width:1024px)',
 			)
+		})
+
+		test.each([
+			'not(color)',
+			'LAYER(default)',
+			'screen and not(color)',
+			'screen, foo(bar)',
+			'(a:1) and foo(bar)',
+		])('keeps %s as-is: the parser splits it into broken queries', (prelude) => {
+			expect(print(`@media ${prelude}{}`)).toBe(prelude)
 		})
 
 		test('drops comments', () => {
