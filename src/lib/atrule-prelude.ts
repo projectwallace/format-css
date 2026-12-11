@@ -48,10 +48,6 @@ function print_feature_range(node: FeatureRange, optional_space: string): string
 
 /** Prints `(min-width: 768px)` or the boolean form `(hover)` */
 function print_media_feature(node: MediaFeature, optional_space: string): string {
-	// A nested condition like `((a) and (b))` is parsed as one feature named `(a`
-	if (node.property.includes('(')) {
-		return node.text
-	}
 	const property = print_identifier(node.property)
 	if (node.value === null) {
 		return print_parenthesized(node, property)
@@ -104,13 +100,23 @@ export function print_prelude_function(node: Function, minify: boolean): string 
 	return node.text
 }
 
+/** A query inside a query is a parenthesized group, the `((a) and (b))` in `not ((a) and (b))` */
+function is_query_group(node: CSSNode): boolean {
+	const parent = node.parent
+	return parent !== null && (is_media_query(parent) || is_container_query(parent))
+}
+
 /** Prints one prelude child; unmodelled nodes fall back to their text */
 function print_prelude_component(node: CSSNode, optional_space: string, minify: boolean): string {
 	if (is_raw(node)) {
 		return print_opaque_prelude(node.text, minify)
 	}
 	if (is_media_query(node) || is_container_query(node)) {
-		return print_prelude_children(node, optional_space, minify)
+		const query = print_prelude_children(node, optional_space, minify)
+		if (is_query_group(node)) {
+			return '(' + query + ')'
+		}
+		return query
 	}
 	if (is_media_feature(node)) {
 		return print_media_feature(node, optional_space)
@@ -193,7 +199,11 @@ function is_fully_parsed(nodes: Iterable<CSSNode>, start: number, end: number): 
 	let is_complete = true
 	for (const child of nodes) {
 		last_end = child.end
-		is_complete &&= !is_media_query(child) || is_fully_parsed(child, child.start, child.end)
+		if (is_media_query(child) || is_container_query(child)) {
+			// The parentheses of a group are not covered by its children
+			const group_end = is_query_group(child) ? child.end - 1 : child.end
+			is_complete &&= is_fully_parsed(child, child.start, group_end)
+		}
 	}
 	return is_complete && last_end >= end
 }

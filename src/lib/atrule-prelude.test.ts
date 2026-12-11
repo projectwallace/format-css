@@ -62,6 +62,13 @@ describe('format_atrule_prelude', () => {
 		expect(format_atrule_prelude('')).toBe('')
 	})
 
+	test('keeps the parentheses of nested conditions', () => {
+		expect(format_atrule_prelude('not ((a:1) or (b:2))')).toBe('not ((a: 1) or (b: 2))')
+		expect(format_atrule_prelude('not ((a:1) or (b:2))', { minify: true })).toBe(
+			'not ((a:1) or (b:2))',
+		)
+	})
+
 	test('ignores surrounding whitespace', () => {
 		expect(format_atrule_prelude('  (width>0)  ')).toBe('(width > 0)')
 	})
@@ -129,16 +136,18 @@ describe('print_atrule_prelude', () => {
 		})
 
 		test.each([
-			['((min-width:100px) and (max-width:200px))', '((min-width:100px) and (max-width:200px))'],
-			['not ((a:1) or (b:2))', 'not ((a:1) or (b:2))'],
-			['(a:1) and ((b:2) or (c:3))', '(a: 1) and ((b:2) or (c:3))'],
-		])(
-			'keeps nested condition in %s as-is: the parser reads it as one feature',
-			(prelude, expected) => {
-				expect(print(`@media ${prelude}{}`)).toBe(expected)
-				expect(print(`@container ${prelude}{}`)).toBe(expected)
-			},
-		)
+			['((min-width:100px) and (max-width:200px))', '((min-width: 100px) and (max-width: 200px))'],
+			['not ((a:1) or (b:2))', 'not ((a: 1) or (b: 2))'],
+			['(a:1) and ((b:2) or (c:3))', '(a: 1) and ((b: 2) or (c: 3))'],
+			['(((a:1) and (b:2)) or (c:3))', '(((a: 1) and (b: 2)) or (c: 3))'],
+			['(not (a:1))', '(not (a: 1))'],
+			['((width>1px) and (height<2px))', '((width > 1px) and (height < 2px))'],
+			// whitespace before the closing parenthesis is not modelled, so this is kept as written
+			['((a:1) and (b:2) )', '((a:1) and (b:2) )'],
+		])('formats nested condition in %s', (prelude, expected) => {
+			expect(print(`@media ${prelude}{}`)).toBe(expected)
+			expect(print(`@container ${prelude}{}`)).toBe(expected)
+		})
 
 		test('drops comments', () => {
 			expect(print('@media all /*0*/ (/*1*/foo/*2*/:/*3*/1/*4*/) {}')).toBe('all (foo: 1)')
