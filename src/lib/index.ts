@@ -13,7 +13,7 @@ import {
 import { SPACE, EMPTY_STRING, print_identifier, print_indent, type FormatOptions } from './utils.ts'
 import { format_declaration } from './value.ts'
 import { print_selector } from './selector.ts'
-import { print_atrule_prelude } from './atrule-prelude.ts'
+import { print_atrule_prelude, print_opaque_prelude } from './atrule-prelude.ts'
 
 export { unquote, type FormatOptions } from './utils.ts'
 export { format_value, format_declaration } from './value.ts'
@@ -161,13 +161,16 @@ export function format(
 			node.block && (node.block.has_children || get_comment(node.block.start, node.block.end))
 		const lines = []
 
-		if (node.has_prelude && is_selector_list(node.prelude)) {
-			let list = print_rule_selectors(node.prelude)
-			// An empty selector list (malformed/unknown block) prints no selector
-			// lines, so the indentation that print_rule_selectors would normally add
-			// per-selector has to be added here instead.
-			if (list === EMPTY_STRING) {
-				list = indent(depth)
+		if (node.has_prelude) {
+			let list: string
+			if (is_selector_list(node.prelude)) {
+				list = print_rule_selectors(node.prelude)
+			} else {
+				// Selectors the parser could not parse are kept as written. A rule without
+				// selector (`{}`) comes back as a Raw `{`.
+				const text =
+					node.prelude.text === '{' ? EMPTY_STRING : print_opaque_prelude(node.prelude.text, minify)
+				list = indent(depth) + text
 			}
 
 			const comment = get_comment(node.first_child?.end, node.block?.start)

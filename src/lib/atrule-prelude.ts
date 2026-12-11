@@ -154,7 +154,7 @@ function print_prelude_children(
 }
 
 /** Collapses whitespace and normalizes commas, leaving strings, urls, colons and `<>` alone */
-function print_opaque_prelude(text: string, minify: boolean): string {
+export function print_opaque_prelude(text: string, minify: boolean): string {
 	const parts: string[] = []
 	let pending_space = false
 	let in_url = false

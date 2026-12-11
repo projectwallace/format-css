@@ -279,8 +279,17 @@ test('handles syntax errors', () => {
 		test,
 		@test {}
 	`)
-	const expected = `test {}`
+	const expected = `test, @test {}`
 	expect(actual).toEqual(expected)
+})
+
+test('keeps invalid selectors as written instead of dropping them', () => {
+	expect(format('a:1,   b {}')).toEqual('a:1, b {}')
+	expect(format('a:hover, b:1 { color: red }')).toEqual('a:hover, b:1 {\n\tcolor: red;\n}')
+	expect(format('@media x { a:1 { color: red } }')).toEqual(
+		'@media x {\n\ta:1 {\n\t\tcolor: red;\n\t}\n}',
+	)
+	expect(format('a:1,   b {}', { minify: true })).toEqual('a:1,b{}')
 })
 
 test.each([
