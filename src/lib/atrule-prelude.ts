@@ -182,18 +182,16 @@ function print_opaque_prelude(text: string, minify: boolean): string {
 
 /**
  * False if the parser did not consume the whole `start`-`end` range, which printing would then silently drop.
- * It stops early at `(a)and(b)`, skips what precedes the first node, and splits `not(a)` into broken queries.
+ * It stops early at `(a)and(b)` and splits `not(a)` or `foo(a)` into broken queries.
  */
 function is_fully_parsed(nodes: Iterable<CSSNode>, start: number, end: number): boolean {
-	let first_start: number | undefined
 	let last_end = start
 	let is_complete = true
 	for (const child of nodes) {
-		first_start ??= child.start
 		last_end = child.end
 		is_complete &&= !is_media_query(child) || is_fully_parsed(child, child.start, child.end)
 	}
-	return is_complete && first_start === start && last_end >= end
+	return is_complete && last_end >= end
 }
 
 /**
