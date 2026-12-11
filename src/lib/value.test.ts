@@ -56,4 +56,15 @@ describe('format_value', () => {
 		expect(format_value(value)).toBe('calc(1px * 2)')
 		expect(format_value(value, { minify: true })).toBe('calc(1px*2)')
 	})
+
+	test.each([
+		['+2px', '+2px'],
+		['-2px', '-2px'],
+		['-.5EM', '-0.5em'],
+		['calc(1px +2px)', 'calc(1px +2px)'],
+		['calc(1px -2px)', 'calc(1px -2px)'],
+		['calc(1px - -2px)', 'calc(1px - -2px)'],
+	])('keeps the sign of dimension %s', (input, expected) => {
+		expect(format_value(parse_value(input))).toBe(expected)
+	})
 })
