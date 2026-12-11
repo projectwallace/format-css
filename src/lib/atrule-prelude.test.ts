@@ -219,6 +219,11 @@ describe('print_atrule_prelude', () => {
 		test('minify', () => {
 			expect(print('@scope (  .a > .b ) to (.c  ,  .d) {}', true)).toBe('(.a>.b) to (.c,.d)')
 		})
+
+		test('keeps invalid selectors as written instead of dropping them', () => {
+			expect(print('@scope (a:1) {}')).toBe('(a:1)')
+			expect(print('@scope (.a) to (.b:1) {}')).toBe('(.a) to (.b:1)')
+		})
 	})
 
 	describe('@import', () => {

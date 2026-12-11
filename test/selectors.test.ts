@@ -290,6 +290,8 @@ test('keeps invalid selectors as written instead of dropping them', () => {
 		'@media x {\n\ta:1 {\n\t\tcolor: red;\n\t}\n}',
 	)
 	expect(format('a:1,   b {}', { minify: true })).toEqual('a:1,b{}')
+	expect(format('a:is(b:1) {}')).toEqual('a:is(b:1) {}')
+	expect(format('a:not(b:1, c) {}')).toEqual('a:not(b:1, c) {}')
 })
 
 test.each([
