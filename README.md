@@ -73,8 +73,9 @@ format_declaration(node)
 // Format a single CSS selector
 format_selector(node)
 
-// Format an at-rule prelude string (e.g. the query part of @media)
-format_atrule_prelude(node.prelude.text)
+// Format an at-rule prelude string (e.g. the query part of @media),
+// parsed as the prelude of the at-rule called `name` (default: media)
+format_atrule_prelude(node.prelude.text, { name: node.name })
 ```
 
 All of these accept the same options as `format()`. However, `tab_size` has no effect on them since they do not produce indented output.

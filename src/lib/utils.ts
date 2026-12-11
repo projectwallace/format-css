@@ -1,4 +1,4 @@
-import { is_custom } from '@projectwallace/css-parser'
+import { is_custom, str_starts_with, type Url } from '@projectwallace/css-parser'
 
 export const SPACE = ' '
 export const EMPTY_STRING = ''
@@ -20,6 +20,11 @@ export function unquote(str: string): string {
  * which must keep its case as written. */
 export function print_identifier(name: string): string {
 	return is_custom(name) ? name : name.toLowerCase()
+}
+
+/** Lowercases a leading `url(`; an @import specifier can also be a bare string */
+export function print_url(node: Url): string {
+	return str_starts_with('url(', node.text) ? 'url(' + node.text.slice(4) : node.text
 }
 
 export function print_string(str: string): string {

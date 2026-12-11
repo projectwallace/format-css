@@ -13,7 +13,7 @@ import {
 import { SPACE, EMPTY_STRING, print_identifier, print_indent, type FormatOptions } from './utils.ts'
 import { format_declaration } from './value.ts'
 import { print_selector } from './selector.ts'
-import { format_atrule_prelude } from './atrule-prelude.ts'
+import { print_atrule_prelude, print_opaque_prelude } from './atrule-prelude.ts'
 
 export { unquote, type FormatOptions } from './utils.ts'
 export { format_value, format_declaration } from './value.ts'
@@ -41,7 +41,6 @@ export function format(
 	// First pass: collect all comments
 	const comments: number[] = []
 	const ast = parse(css, {
-		parse_atrule_preludes: false,
 		on_comment: minify
 			? undefined
 			: ({ start, end }) => {
@@ -162,26 +161,27 @@ export function format(
 			node.block && (node.block.has_children || get_comment(node.block.start, node.block.end))
 		const lines = []
 
-		if (node.has_prelude && is_selector_list(node.prelude)) {
-			let list = print_rule_selectors(node.prelude)
-			// An empty selector list (malformed/unknown block) prints no selector
-			// lines, so the indentation that print_rule_selectors would normally add
-			// per-selector has to be added here instead.
-			if (list === EMPTY_STRING) {
-				list = indent(depth)
-			}
-
-			const comment = get_comment(node.first_child?.end, node.block?.start)
-			if (comment) {
-				list += NEWLINE + indent(depth) + comment
-			}
-
-			list += OPTIONAL_SPACE + '{'
-			if (!block_has_content) {
-				list += '}'
-			}
-			lines.push(list)
+		let list: string
+		if (!node.has_prelude) {
+			// A rule without selector, like `{ color: red }`
+			list = indent(depth)
+		} else if (is_selector_list(node.prelude)) {
+			list = print_rule_selectors(node.prelude)
+		} else {
+			// Selectors the parser could not parse are kept as written
+			list = indent(depth) + print_opaque_prelude(node.prelude.text, minify)
 		}
+
+		const comment = get_comment(node.first_child?.end, node.block?.start)
+		if (comment) {
+			list += NEWLINE + indent(depth) + comment
+		}
+
+		list += OPTIONAL_SPACE + '{'
+		if (!block_has_content) {
+			list += '}'
+		}
+		lines.push(list)
 
 		if (block_has_content) {
 			lines.push(print_block(node.block!))
@@ -193,7 +193,7 @@ export function format(
 	function print_atrule(node: Atrule): string {
 		let name = '@' + print_identifier(node.name!)
 		if (node.prelude) {
-			name += SPACE + format_atrule_prelude(node.prelude.text, { minify })
+			name += SPACE + print_atrule_prelude(node, minify)
 		}
 
 		const block_has_content =
