@@ -162,11 +162,15 @@ export function format(
 			node.block && (node.block.has_children || get_comment(node.block.start, node.block.end))
 		const lines = []
 
-		if (node.has_prelude && is_selector_list(node.prelude)) {
-			let list = print_rule_selectors(node.prelude)
-			// An empty selector list (malformed/unknown block) prints no selector
-			// lines, so the indentation that print_rule_selectors would normally add
-			// per-selector has to be added here instead.
+		{
+			// Malformed/unknown preludes are not parsed as a selector list (Raw or
+			// missing), so print their text as-is behind the indentation instead.
+			let list =
+				node.has_prelude && is_selector_list(node.prelude)
+					? print_rule_selectors(node.prelude)
+					: indent(depth) + (node.prelude?.text.trim().replaceAll(/\s+/g, SPACE) ?? EMPTY_STRING)
+			// An empty selector list prints no selector lines, so the indentation that
+			// print_rule_selectors would normally add per-selector is added here.
 			if (list === EMPTY_STRING) {
 				list = indent(depth)
 			}

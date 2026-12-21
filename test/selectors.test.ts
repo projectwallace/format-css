@@ -279,7 +279,7 @@ test('handles syntax errors', () => {
 		test,
 		@test {}
 	`)
-	const expected = `test {}`
+	const expected = `test, @test {}`
 	expect(actual).toEqual(expected)
 })
 
